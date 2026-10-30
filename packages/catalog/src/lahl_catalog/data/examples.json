@@ -1,0 +1,361 @@
+[
+  {
+    "label": "Synthetic GQA / CUDA",
+    "request": {
+      "configuration": {
+        "hardware": {
+          "label": "Synthetic 12 GiB GPU / 32 GiB RAM",
+          "os": "linux",
+          "cpu": "Synthetic CPU",
+          "cpu_architecture": "x86_64",
+          "ram_bytes": 34359738368,
+          "power_limit_watts": null,
+          "gpu": {
+            "vendor": "nvidia",
+            "architecture": "ada",
+            "memory_kind": "dedicated",
+            "usable_vram_bytes": 12884901888
+          },
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "runtime": {
+          "backend": "llama.cpp",
+          "version": "v0.8.0",
+          "device": "cuda",
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "placement": {
+          "weights": "gpu",
+          "kv_cache": "gpu"
+        },
+        "memory": {
+          "gpu_compute": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "gpu_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "gpu_headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          },
+          "ram_process": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "ram_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "ram_headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        }
+      },
+      "model": {
+        "label": "Synthetic GQA Q4 artifact",
+        "revision": "synthetic-example-v1",
+        "architecture": "llama",
+        "format": "gguf",
+        "quantization": "q4_0",
+        "artifact_bytes": 4294967296,
+        "layers": 32,
+        "attention_heads": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "attention_variant": "full",
+        "kv_dtype": "f16",
+        "parameter_count": null,
+        "active_parameters": null,
+        "provenance": {
+          "origin": "synthetic",
+          "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+        }
+      },
+      "workload": {
+        "context_tokens": 4096,
+        "batch_tokens": 512,
+        "microbatch_tokens": 128,
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "concurrent_requests": 1
+      }
+    }
+  },
+  {
+    "label": "Synthetic split / CPU KV",
+    "request": {
+      "configuration": {
+        "hardware": {
+          "label": "Synthetic 6 GiB GPU / 16 GiB RAM",
+          "os": "linux",
+          "cpu": "Synthetic CPU",
+          "cpu_architecture": "x86_64",
+          "ram_bytes": 17179869184,
+          "power_limit_watts": null,
+          "gpu": {
+            "vendor": "nvidia",
+            "architecture": "ada",
+            "memory_kind": "dedicated",
+            "usable_vram_bytes": 6442450944
+          },
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "runtime": {
+          "backend": "llama.cpp",
+          "version": "v0.8.0",
+          "device": "cuda",
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "placement": {
+          "weights": "split",
+          "gpu_weight_bytes": 3221225472,
+          "kv_cache": "cpu"
+        },
+        "memory": {
+          "gpu_compute": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "gpu_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "gpu_headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          },
+          "ram_process": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "ram_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "ram_headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        }
+      },
+      "model": {
+        "label": "Synthetic GQA Q4 artifact",
+        "revision": "synthetic-example-v1",
+        "architecture": "llama",
+        "format": "gguf",
+        "quantization": "q4_0",
+        "artifact_bytes": 4294967296,
+        "layers": 32,
+        "attention_heads": 32,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "attention_variant": "full",
+        "kv_dtype": "f16",
+        "parameter_count": null,
+        "active_parameters": null,
+        "provenance": {
+          "origin": "synthetic",
+          "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+        }
+      },
+      "workload": {
+        "context_tokens": 4096,
+        "batch_tokens": 512,
+        "microbatch_tokens": 128,
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "concurrent_requests": 1
+      }
+    }
+  },
+  {
+    "label": "Synthetic MHA / CPU",
+    "request": {
+      "configuration": {
+        "hardware": {
+          "label": "Synthetic CPU / 32 GiB RAM (MHA)",
+          "os": "linux",
+          "cpu": "Synthetic CPU",
+          "cpu_architecture": "x86_64",
+          "ram_bytes": 34359738368,
+          "power_limit_watts": null,
+          "gpu": null,
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "runtime": {
+          "backend": "llama.cpp",
+          "version": "v0.8.0",
+          "device": "cpu",
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "placement": {
+          "weights": "cpu",
+          "kv_cache": "cpu"
+        },
+        "memory": {
+          "gpu_compute": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "gpu_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "gpu_headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          },
+          "ram_process": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "ram_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "ram_headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        }
+      },
+      "model": {
+        "label": "Synthetic MHA q8_0 artifact",
+        "revision": "synthetic-example-v1",
+        "architecture": "llama",
+        "format": "gguf",
+        "quantization": "q8_0",
+        "artifact_bytes": 8589934592,
+        "layers": 32,
+        "attention_heads": 32,
+        "kv_heads": 32,
+        "head_dim": 128,
+        "attention_variant": "full",
+        "kv_dtype": "f16",
+        "parameter_count": null,
+        "active_parameters": null,
+        "provenance": {
+          "origin": "synthetic",
+          "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+        }
+      },
+      "workload": {
+        "context_tokens": 4096,
+        "batch_tokens": 512,
+        "microbatch_tokens": 128,
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "concurrent_requests": 1
+      }
+    }
+  },
+  {
+    "label": "Synthetic MQA / CPU",
+    "request": {
+      "configuration": {
+        "hardware": {
+          "label": "Synthetic CPU / 32 GiB RAM (MQA)",
+          "os": "linux",
+          "cpu": "Synthetic CPU",
+          "cpu_architecture": "x86_64",
+          "ram_bytes": 34359738368,
+          "power_limit_watts": null,
+          "gpu": null,
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "runtime": {
+          "backend": "llama.cpp",
+          "version": "v0.8.0",
+          "device": "cpu",
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "placement": {
+          "weights": "cpu",
+          "kv_cache": "cpu"
+        },
+        "memory": {
+          "gpu_compute": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "gpu_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "gpu_headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          },
+          "ram_process": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "ram_runtime": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "ram_headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        }
+      },
+      "model": {
+        "label": "Synthetic MQA q4_0 artifact",
+        "revision": "synthetic-example-v1",
+        "architecture": "llama",
+        "format": "gguf",
+        "quantization": "q4_0",
+        "artifact_bytes": 4294967296,
+        "layers": 32,
+        "attention_heads": 32,
+        "kv_heads": 1,
+        "head_dim": 128,
+        "attention_variant": "full",
+        "kv_dtype": "f16",
+        "parameter_count": null,
+        "active_parameters": null,
+        "provenance": {
+          "origin": "synthetic",
+          "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+        }
+      },
+      "workload": {
+        "context_tokens": 4096,
+        "batch_tokens": 512,
+        "microbatch_tokens": 128,
+        "input_tokens": 512,
+        "output_tokens": 256,
+        "concurrent_requests": 1
+      }
+    }
+  }
+]

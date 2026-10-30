@@ -1,0 +1,24 @@
+{
+  "name": "local-ai-hardware-lab",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace apps/web",
+    "build": "npm run build --workspace apps/web",
+    "start": "npm run start --workspace apps/web",
+    "typecheck": "npm run typecheck --workspace apps/web",
+    "test": "npm run test --workspace apps/web",
+    "test:e2e": "npm run test:e2e --workspace apps/web",
+    "api:types": "node scripts/api-types.mjs",
+    "api:types:check": "node scripts/api-types.mjs --check"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.10.0",
+    "prettier": "^3.9.10"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
