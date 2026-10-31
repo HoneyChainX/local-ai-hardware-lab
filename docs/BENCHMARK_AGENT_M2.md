@@ -69,6 +69,8 @@ Limits remain material: arbitrary binaries can forge counters, read same-user pr
 
 ## Reproducible real-run qualification — pending
 
+Maintainers without local Linux hardware can review the separately authorized [manual GitHub Actions qualification path](M2_ACTIONS_QUALIFICATION.md). It has not been dispatched; the ordinary CLI's interactive consent remains unchanged.
+
 1. Independently obtain/build and approve the pinned executable and a legally usable monolithic text GGUF. The agent performs no acquisition. Privately record model source/license, exact artifact/build provenance, OS/kernel/CPU/RAM, and command configuration for the maintainer's local qualification record. Do not paste raw paths, logs, hostnames, IDs, prompts, or secret-bearing build/environment output into a shared report.
 2. Review the fixed profile and expected RAM/CPU use. Install only the agent from the lockfile. Run static capabilities and the private plan command above, then approve the displayed `run` once in a terminal, with a new local output filename. Do not use the estimator's synthetic examples as artifacts or observations.
 3. Review **all three trials**, counters (`prompt_n=512`, `cache_n=0`, `predicted_n=128`, `decode_steps=127` are expected protocol counts, not speed results), observed setting matches/deviations, unavailable native-load field, RAM windows/gaps, and all outcome/quality codes. Record the actual measured numbers only after this real run; no predicted speed or tolerance target is supplied here.

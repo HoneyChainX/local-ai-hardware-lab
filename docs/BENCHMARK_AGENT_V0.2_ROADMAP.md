@@ -84,6 +84,8 @@ Supported v0.2 capabilities require real qualification on the advertised platfor
 
 ## Test and rollout strategy
 
+An [opt-in Actions qualification workflow](M2_ACTIONS_QUALIFICATION.md) is prepared for maintainers without local Linux hardware. It requires separate explicit authorization and execution dispatches, is disabled by default, and does not publish observations or qualify a platform through ordinary CI. No real execution is performed by its preparation PR.
+
 - **Ordinary CI:** deterministic parser/clock/provider, privacy, approval, schema, migration, HTTP, and UI tests. Network is denied for measurement/preview tests. No public uploads or model-sized downloads run automatically.
 - **Opt-in runtime integration:** a manually enabled local/CI job uses an explicitly supplied, licensed small artifact and records the reproducible configuration. Disable upload credentials/transport. Real measurement results are not promoted to a public benchmark dataset by a test job.
 - **Manual hardware qualification:** one provider at a time, with count/window/availability checks and all failures retained. Validate the measurement method against the documented source/counters before comparing speed across machines. Do not claim instrument accuracy from an arbitrary tolerance or test pass.

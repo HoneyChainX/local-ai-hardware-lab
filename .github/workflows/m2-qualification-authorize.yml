@@ -1,0 +1,49 @@
+name: Authorize one M2 qualification
+run-name: Authorize one M2 qualification
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full current main commit reviewed for this one build and run
+        required: true
+        type: string
+      plan_sha256:
+        description: SHA-256 from the reviewed tools/qualification/plan.json canonical plan
+        required: true
+        type: string
+      approval:
+        description: Type APPROVE_ONE_M2_CPU_QUALIFICATION to authorize exactly one fixed-plan run
+        required: true
+        type: string
+      acknowledge_billing:
+        description: I approve Actions usage/billing for this one bounded preparation and CPU run
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: m2-qualification-authorization
+  cancel-in-progress: false
+jobs:
+  authorize:
+    if: github.repository == 'HoneyChainX/local-ai-hardware-lab' && github.ref == 'refs/heads/main' && vars.M2_QUALIFICATION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Validate explicit maintainer approval (no builds, downloads, or benchmarks)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.qualification authorize
+      - name: Retain authorization metadata only, never observations or logs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: m2-qualification-authorization
+          path: ${{ runner.temp }}/m2-authorization/authorization.json
+          retention-days: 1
+          if-no-files-found: error

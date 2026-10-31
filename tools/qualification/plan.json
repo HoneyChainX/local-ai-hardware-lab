@@ -1,0 +1,62 @@
+{
+  "version": "m2-actions-qualification-v1",
+  "repository": "HoneyChainX/local-ai-hardware-lab",
+  "repository_id": 1440310875,
+  "maintainers": {"HoneyChainX": 188934013},
+  "branch": "main",
+  "authorization_workflow": ".github/workflows/m2-qualification-authorize.yml",
+  "execution_workflow": ".github/workflows/m2-qualification.yml",
+  "runner": "ubuntu-24.04",
+  "authorization_lifetime_seconds": 3600,
+  "llama_commit": "8642541b255bfb5dc39cd351a178be09013a55d6",
+  "benchmark": {
+    "adapter": "llama_cpp_v080_cpu",
+    "protocol": "llama_cpp_local_cpu_v1",
+    "agent_version": "0.2.0a2",
+    "settings": {
+      "backend": "cpu", "context_tokens": 4096, "input_tokens": 512, "output_tokens": 128,
+      "batch_tokens": 512, "microbatch_tokens": 128, "slots": 1, "trials": 3
+    },
+    "cpu_threads": 1, "cpu_batch_threads": 1, "gpu_layers": 0,
+    "kv_placement": "cpu", "kv_precision": "f16", "fit": "off", "warmup": "off",
+    "prefix_cache": "off", "speculation": "none", "seed": 0, "samplers": ["temperature"]
+  },
+  "model": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+    "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+    "filename": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "bytes": 491400032,
+    "license": "Apache-2.0",
+    "license_filename": "LICENSE",
+    "license_sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+    "readme_sha256": "fa1fede7f775a20f111cc098c00900092020572ce78976970a5b0ad9ca211999"
+  },
+  "cmake_flags": [
+    "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF",
+    "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF", "-DLLAMA_BUILD_APP=OFF",
+    "-DLLAMA_BUILD_TOOLS=ON", "-DLLAMA_BUILD_SERVER=ON", "-DLLAMA_BUILD_UI=OFF",
+    "-DLLAMA_USE_PREBUILT_UI=OFF", "-DLLAMA_CONNECT=OFF", "-DLLAMA_OPENSSL=OFF",
+    "-DLLAMA_SUBPROCESS=OFF", "-DGGML_NATIVE=OFF", "-DGGML_OPENMP=OFF",
+    "-DGGML_CUDA=OFF", "-DGGML_HIP=OFF", "-DGGML_VULKAN=OFF", "-DGGML_BLAS=OFF",
+    "-DGGML_METAL=OFF", "-DGGML_RPC=OFF"
+  ],
+  "limits": {
+    "disk_bytes": 3221225472,
+    "acquire_seconds": 240,
+    "build_seconds": 600,
+    "build_memory_bytes": 4294967296,
+    "build_parallelism": 2,
+    "run_memory_bytes": 3221225472,
+    "run_cpu_percent": 100,
+    "run_seconds": 660,
+    "startup_seconds": 90,
+    "request_seconds": 90,
+    "session_seconds": 600,
+    "shutdown_seconds": 5,
+    "reap_seconds": 3,
+    "trials": 3
+  },
+  "uploads": "disabled",
+  "retention": "observations-memory-only; authorization-metadata-artifact-1-day"
+}
