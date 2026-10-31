@@ -1,7 +1,7 @@
 [project]
 name = "lahl-benchmark-agent"
-version = "0.2.0a1"
-description = "Local-only Community Benchmark Agent M1 core; no runtime adapter or uploader"
+version = "0.2.0a2"
+description = "Local-only benchmark agent with a pinned CPU llama.cpp adapter; uploads disabled"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

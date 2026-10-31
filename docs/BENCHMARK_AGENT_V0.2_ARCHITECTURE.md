@@ -1,6 +1,6 @@
 # Community Benchmark Agent v0.2 — proposed technical architecture
 
-**M1 offline core implemented for review.** The merged release-preparation PR introduced this design. The subsequent [M1 implementation](BENCHMARK_AGENT_M1.md) adds a standalone consent/controller/report/preview/export core with no runtime adapter, hardware collector, upload client, ingestion endpoint, or benchmark dataset. All measurement/platform capabilities below remain implementation targets, not verified support claims. No example measurements are invented.
+**M1 merged; M2 CPU adapter implemented for review, real qualification pending.** The [M2 guide](BENCHMARK_AGENT_M2.md) documents the actual pinned adapter, guardian, counters/SSE/RSS methods, local-only profile, unsupported native-load timing, partial effective settings, and remaining security/scientific limits. No real runtime/model was available or downloaded. Automated fixtures remain test-only; they do not qualify platforms or create a benchmark dataset. Upload/ingestion and GPU providers remain future work. The [M1 guide](BENCHMARK_AGENT_M1.md) records the original offline core; all measurement/platform targets below still require real qualification before support claims.
 
 ## 1. Purpose and boundaries
 

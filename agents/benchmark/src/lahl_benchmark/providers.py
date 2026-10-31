@@ -11,7 +11,7 @@ from threading import Event
 from typing import Literal, Protocol
 
 from lahl_benchmark_schema import MetricId, MetricObservation, RunSettings
-from lahl_benchmark_schema.models import Reason
+from lahl_benchmark_schema.models import NativeCounters, Reason, RuntimeObservation
 
 from .private import PrivateRunSpec
 
@@ -47,8 +47,11 @@ class Control:
 class TrialCapture:
     observations: tuple[MetricObservation, ...]
     effective_settings: RunSettings | None = None
-    outcome: Literal["completed", "failed"] = "completed"
+    outcome: Literal["completed", "failed", "cancelled", "timed_out"] = "completed"
     reason: Reason | None = None
+    runtime: RuntimeObservation | None = None
+    quality_flags: tuple[Literal["partial_effective_settings", "cold_cache_unknown"], ...] = ()
+    runtime_counters: NativeCounters | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -62,6 +65,7 @@ class OwnedRuntime:
     pid: int
     creation_identity: int
     device_locator: str | None = None
+    launched_ns: int | None = None
 
     def __post_init__(self):
         if type(self.pid) is not int or self.pid <= 0:
