@@ -2,25 +2,28 @@
 name = "local-ai-hardware-lab"
 version = "0.1.1"
 requires-python = ">=3.12"
-dependencies = ["lahl-api", "lahl-simulation", "lahl-catalog"]
+dependencies = ["lahl-api", "lahl-simulation", "lahl-catalog", "lahl-benchmark-agent"]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3,<10",
     "ruff>=0.14,<1",
     "httpx2>=2.16,<3",
+    "hypothesis>=6,<7",
 ]
 
 [tool.uv.workspace]
-members = ["services/api", "packages/simulation", "packages/catalog"]
+members = ["services/api", "packages/simulation", "packages/catalog", "packages/benchmark_schema", "agents/benchmark"]
 
 [tool.uv.sources]
 lahl-api = { workspace = true }
 lahl-simulation = { workspace = true }
 lahl-catalog = { workspace = true }
+lahl-benchmark-agent = { workspace = true }
+lahl-benchmark-schema = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "agents/benchmark/tests", "packages/benchmark_schema/tests"]
 addopts = "-ra"
 
 [tool.ruff]

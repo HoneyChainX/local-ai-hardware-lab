@@ -1,6 +1,6 @@
 # Community Benchmark Agent v0.2 — proposed technical architecture
 
-**Design only.** No agent, hardware collector, upload client, ingestion endpoint, or benchmark dataset is implemented by the release-preparation PR. All platform capabilities below are implementation targets, not verified support claims. No example measurements are invented.
+**M1 offline core implemented for review.** The merged release-preparation PR introduced this design. The subsequent [M1 implementation](BENCHMARK_AGENT_M1.md) adds a standalone consent/controller/report/preview/export core with no runtime adapter, hardware collector, upload client, ingestion endpoint, or benchmark dataset. All measurement/platform capabilities below remain implementation targets, not verified support claims. No example measurements are invented.
 
 ## 1. Purpose and boundaries
 

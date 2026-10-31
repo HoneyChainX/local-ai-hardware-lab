@@ -1,6 +1,6 @@
 # Community Benchmark Agent v0.2 — implementation roadmap and acceptance criteria
 
-Status: proposed work following product v0.1.0. This document defines implementation gates; none of the agent capabilities is delivered or declared tested by the release-preparation PR. The [architecture and privacy contract](BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) is normative for the work below.
+Status: **M1 offline core implemented for review** after the merged release-preparation design. See the [M1 implementation guide](BENCHMARK_AGENT_M1.md) for delivered boundaries and tests. No measurement adapter, hardware qualification, uploader, ingestion service, or benchmark dataset is implemented. The [architecture and privacy contract](BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) is normative for the work below. Public fixture/catalog licensing remains a prerequisite before M2 execution; M1 includes no such assets and does not assert final M0 public-schema approval.
 
 ## Milestones and dependencies
 
@@ -24,7 +24,7 @@ Implement M1–M4 as local-only work first. Do not enable M5 merely because a tr
 - Future `services/benchmark-ingest`: isolated authenticated service and migrations for benchmark observations, trials, quarantine, and validation events. Do not extend the current unauthenticated local simulation service into public ingestion by default.
 - Future web observation view: render instrumented observations with method/scope/quality/verification labels. Preserve the estimator UI's experimental-only validation and tests.
 
-Do not add migrations, APIs, SDK dependencies, model files, agent stubs returning invented metrics, or benchmark records during the current design-only PR.
+The merged design-only PR added no migrations, APIs, SDK dependencies, model files, agent stubs returning invented metrics, or benchmark records. M1 now adds only the standalone offline core/local schema and tests; M2 and later gates remain unimplemented. Do not add invented metrics or benchmark records in any milestone.
 
 ## Acceptance matrix
 

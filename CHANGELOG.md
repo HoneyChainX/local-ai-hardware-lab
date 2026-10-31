@@ -4,7 +4,9 @@ Product releases and internal estimator versions are tracked separately. Entries
 
 ## Unreleased
 
-- Proposed Community Benchmark Agent v0.2 architecture, privacy contract, measurement protocol, implementation roadmap, and acceptance criteria. The agent, measurement adapters, upload client, and ingestion service are **not implemented**.
+- Community Benchmark Agent v0.2 M1 offline core (`lahl-benchmark-agent` and `lahl-benchmark-schema` development version 0.2.0a1): private plans, one-use explicit run consent, cooperative controller, typed providers, closed local reports, exact-byte preview, and atomic restrictive local export. No runtime/sensor adapter, measurement data, uploader, ingestion, or published release. Approved M1 runs explicitly return `not_run`.
+- Offline consent/privacy/property/schema/CLI/file-safety tests, standalone wheel-install CI, and generated local report schema with drift checks. Existing MVP evidence and persistence remain unchanged.
+- Apache License 2.0 adopted on main (`7b3e81a`); release/installation documentation now links the actual grant. Third-party model/runtime licensing remains separate.
 
 ## v0.1.0 — prepared, not published
 
@@ -39,4 +41,4 @@ The complete [PR #2 review](docs/PR_2_REVIEW.md) records the 17 findings and reg
 - Every prediction is **experimental**. Examples and UI fixtures are **synthetic**. There are no measured benchmark records, calibrated models, numerical throughput predictions, or accuracy claims.
 - No benchmark agent, automatic uploads, public-hosting/authentication support, shared-memory/multi-GPU modeling, tensor-level offload mapping, or empirical validation is shipped.
 
-See [installation](docs/INSTALLATION.md), [draft release notes](docs/releases/v0.1.0.md), and [release verification](docs/RELEASE_VERIFICATION_v0.1.0.md). The repository's license selection remains unresolved; no license grant is introduced by these release documents.
+See [installation](docs/INSTALLATION.md), [draft release notes](docs/releases/v0.1.0.md), and [release verification](docs/RELEASE_VERIFICATION_v0.1.0.md). The repository now uses the [Apache License 2.0](LICENSE); this grant does not cover third-party model/runtime assets.
