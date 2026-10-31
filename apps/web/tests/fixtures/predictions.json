@@ -1,0 +1,437 @@
+[
+  {
+    "prediction_id": "00000000-0000-0000-0000-000000000001",
+    "result": {
+      "estimator_version": "0.1.1",
+      "units": "bytes",
+      "inputs": {
+        "configuration": {
+          "hardware": {
+            "label": "Synthetic 12 GiB GPU / 32 GiB RAM",
+            "os": "linux",
+            "cpu": "Synthetic CPU",
+            "cpu_architecture": "x86_64",
+            "ram_bytes": 34359738368,
+            "power_limit_watts": null,
+            "gpu": {
+              "vendor": "nvidia",
+              "architecture": "ada",
+              "memory_kind": "dedicated",
+              "usable_vram_bytes": 12884901888
+            },
+            "provenance": {
+              "origin": "synthetic",
+              "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+            }
+          },
+          "runtime": {
+            "backend": "llama.cpp",
+            "version": "v0.8.0",
+            "device": "cuda",
+            "provenance": {
+              "origin": "synthetic",
+              "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+            }
+          },
+          "placement": {
+            "weights": "gpu",
+            "gpu_weight_bytes": null,
+            "kv_cache": "gpu"
+          },
+          "memory": {
+            "gpu_compute": {
+              "lower": 268435456,
+              "upper": 1073741824
+            },
+            "gpu_runtime": {
+              "lower": 268435456,
+              "upper": 536870912
+            },
+            "gpu_headroom": {
+              "lower": 1073741824,
+              "upper": 1073741824
+            },
+            "ram_process": {
+              "lower": 536870912,
+              "upper": 1073741824
+            },
+            "ram_runtime": {
+              "lower": 268435456,
+              "upper": 536870912
+            },
+            "ram_headroom": {
+              "lower": 2147483648,
+              "upper": 2147483648
+            }
+          }
+        },
+        "model": {
+          "label": "Synthetic GQA Q4 artifact",
+          "revision": "synthetic-example-v1",
+          "architecture": "llama",
+          "format": "gguf",
+          "quantization": "q4_0",
+          "artifact_bytes": 4294967296,
+          "layers": 32,
+          "attention_heads": 32,
+          "kv_heads": 8,
+          "head_dim": 128,
+          "attention_variant": "full",
+          "kv_dtype": "f16",
+          "parameter_count": null,
+          "active_parameters": null,
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "workload": {
+          "context_tokens": 4096,
+          "batch_tokens": 512,
+          "microbatch_tokens": 128,
+          "input_tokens": 512,
+          "output_tokens": 256,
+          "concurrent_requests": 1
+        }
+      },
+      "gpu": {
+        "used": true,
+        "capacity_bytes": 12884901888,
+        "components": {
+          "weights": {
+            "lower": 4294967296,
+            "upper": 4294967296
+          },
+          "kv_cache": {
+            "lower": 536870912,
+            "upper": 536870912
+          },
+          "compute_buffers": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "runtime_reservation": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          }
+        },
+        "allocation_bytes": {
+          "lower": 5368709120,
+          "upper": 6442450944
+        },
+        "required_bytes": {
+          "lower": 6442450944,
+          "upper": 7516192768
+        },
+        "remaining_bytes": {
+          "lower": 5368709120,
+          "upper": 6442450944
+        },
+        "fit": "fits"
+      },
+      "ram": {
+        "used": true,
+        "capacity_bytes": 34359738368,
+        "components": {
+          "weights": {
+            "lower": 0,
+            "upper": 0
+          },
+          "kv_cache": {
+            "lower": 0,
+            "upper": 0
+          },
+          "process_buffers": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "runtime_reservation": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        },
+        "allocation_bytes": {
+          "lower": 805306368,
+          "upper": 1610612736
+        },
+        "required_bytes": {
+          "lower": 2952790016,
+          "upper": 3758096384
+        },
+        "remaining_bytes": {
+          "lower": 30601641984,
+          "upper": 31406948352
+        },
+        "fit": "fits"
+      },
+      "kv_cache_bytes": 536870912,
+      "kv_cache_baseline_bytes": 536870912,
+      "kv_cache_allocation_bytes": {
+        "lower": 536870912,
+        "upper": 536870912
+      },
+      "allocated_context_tokens_per_request": 4096,
+      "kv_allocation_policy": "llama_cpp_v0_8_0_256_token_layout_range",
+      "theoretical_fit": "fits",
+      "fit_state": "supported",
+      "compatibility": {
+        "status": "documented",
+        "reasons": [
+          "Upstream documents the runtime capabilities; this computer, build, driver, artifact, and requested allocation have not been executed or verified."
+        ],
+        "sources": [
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/docs/build.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-context.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-kv-cache.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-cparams.h"
+        ]
+      },
+      "evidence": {
+        "level": "experimental",
+        "description": "Analytical estimate with unvalidated assumptions; no empirical validation."
+      },
+      "assumptions": [
+        "Fit states are conditional on declared inputs and ranges, not verified execution support.",
+        "Artifact bytes represent stored weights; active MoE parameters never reduce stored bytes.",
+        "KV uses full context per request times concurrent slots, without prefix sharing or reuse.",
+        "For pinned llama.cpp, KV lower bounds round combined context to 256 tokens; upper bounds round each slot separately. The range covers unspecified unified versus per-slot layouts; kv_cache_bytes is its upper bound. Other allocator overhead must be included in explicit buffer/reservation ranges.",
+        "Batch/microbatch affect runtime buffers; supplied buffer ranges must cover those settings.",
+        "Ranges are user-supplied assumptions, not calibrated statistical prediction intervals.",
+        "Usable VRAM excludes other applications; explicit headroom is an additional reserve.",
+        "RAM process buffers must cover host copies, staging, repacking, and loading peaks; these are not inferred from artifact size.",
+        "CUDA rules assume a compatible driver/toolkit and a build targeting the stated GPU; CPU rules assume a compatible build. Neither is probed."
+      ],
+      "warnings": [
+        "Synthetic profile: these values do not describe a verified computer or model."
+      ],
+      "missing_fields": []
+    }
+  },
+  {
+    "prediction_id": "00000000-0000-0000-0000-000000000002",
+    "result": {
+      "estimator_version": "0.1.1",
+      "units": "bytes",
+      "inputs": {
+        "configuration": {
+          "hardware": {
+            "label": "Synthetic 6 GiB GPU / 16 GiB RAM",
+            "os": "linux",
+            "cpu": "Synthetic CPU",
+            "cpu_architecture": "x86_64",
+            "ram_bytes": 17179869184,
+            "power_limit_watts": null,
+            "gpu": {
+              "vendor": "nvidia",
+              "architecture": "ada",
+              "memory_kind": "dedicated",
+              "usable_vram_bytes": 6442450944
+            },
+            "provenance": {
+              "origin": "synthetic",
+              "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+            }
+          },
+          "runtime": {
+            "backend": "llama.cpp",
+            "version": "v0.8.0",
+            "device": "cuda",
+            "provenance": {
+              "origin": "synthetic",
+              "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+            }
+          },
+          "placement": {
+            "weights": "split",
+            "gpu_weight_bytes": 3221225472,
+            "kv_cache": "cpu"
+          },
+          "memory": {
+            "gpu_compute": {
+              "lower": 268435456,
+              "upper": 1073741824
+            },
+            "gpu_runtime": {
+              "lower": 268435456,
+              "upper": 536870912
+            },
+            "gpu_headroom": {
+              "lower": 1073741824,
+              "upper": 1073741824
+            },
+            "ram_process": {
+              "lower": 536870912,
+              "upper": 1073741824
+            },
+            "ram_runtime": {
+              "lower": 268435456,
+              "upper": 536870912
+            },
+            "ram_headroom": {
+              "lower": 2147483648,
+              "upper": 2147483648
+            }
+          }
+        },
+        "model": {
+          "label": "Synthetic GQA Q4 artifact",
+          "revision": "synthetic-example-v1",
+          "architecture": "llama",
+          "format": "gguf",
+          "quantization": "q4_0",
+          "artifact_bytes": 4294967296,
+          "layers": 32,
+          "attention_heads": 32,
+          "kv_heads": 8,
+          "head_dim": 128,
+          "attention_variant": "full",
+          "kv_dtype": "f16",
+          "parameter_count": null,
+          "active_parameters": null,
+          "provenance": {
+            "origin": "synthetic",
+            "description": "Invented example for exercising the estimator, not verified hardware or model metadata."
+          }
+        },
+        "workload": {
+          "context_tokens": 4096,
+          "batch_tokens": 512,
+          "microbatch_tokens": 128,
+          "input_tokens": 512,
+          "output_tokens": 256,
+          "concurrent_requests": 1
+        }
+      },
+      "gpu": {
+        "used": true,
+        "capacity_bytes": 6442450944,
+        "components": {
+          "weights": {
+            "lower": 3221225472,
+            "upper": 3221225472
+          },
+          "kv_cache": {
+            "lower": 0,
+            "upper": 0
+          },
+          "compute_buffers": {
+            "lower": 268435456,
+            "upper": 1073741824
+          },
+          "runtime_reservation": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "headroom": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          }
+        },
+        "allocation_bytes": {
+          "lower": 3758096384,
+          "upper": 4831838208
+        },
+        "required_bytes": {
+          "lower": 4831838208,
+          "upper": 5905580032
+        },
+        "remaining_bytes": {
+          "lower": 536870912,
+          "upper": 1610612736
+        },
+        "fit": "fits"
+      },
+      "ram": {
+        "used": true,
+        "capacity_bytes": 17179869184,
+        "components": {
+          "weights": {
+            "lower": 1073741824,
+            "upper": 1073741824
+          },
+          "kv_cache": {
+            "lower": 536870912,
+            "upper": 536870912
+          },
+          "process_buffers": {
+            "lower": 536870912,
+            "upper": 1073741824
+          },
+          "runtime_reservation": {
+            "lower": 268435456,
+            "upper": 536870912
+          },
+          "headroom": {
+            "lower": 2147483648,
+            "upper": 2147483648
+          }
+        },
+        "allocation_bytes": {
+          "lower": 2415919104,
+          "upper": 3221225472
+        },
+        "required_bytes": {
+          "lower": 4563402752,
+          "upper": 5368709120
+        },
+        "remaining_bytes": {
+          "lower": 11811160064,
+          "upper": 12616466432
+        },
+        "fit": "fits"
+      },
+      "kv_cache_bytes": 536870912,
+      "kv_cache_baseline_bytes": 536870912,
+      "kv_cache_allocation_bytes": {
+        "lower": 536870912,
+        "upper": 536870912
+      },
+      "allocated_context_tokens_per_request": 4096,
+      "kv_allocation_policy": "llama_cpp_v0_8_0_256_token_layout_range",
+      "theoretical_fit": "fits",
+      "fit_state": "unknown_unsupported",
+      "compatibility": {
+        "status": "unknown",
+        "reasons": [
+          "A weight-byte split does not establish a realizable tensor/layer allocation. Operational support remains unknown without backend-specific placement evidence."
+        ],
+        "sources": [
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/docs/build.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-context.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-kv-cache.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-cparams.h"
+        ]
+      },
+      "evidence": {
+        "level": "experimental",
+        "description": "Analytical estimate with unvalidated assumptions; no empirical validation."
+      },
+      "assumptions": [
+        "Fit states are conditional on declared inputs and ranges, not verified execution support.",
+        "Artifact bytes represent stored weights; active MoE parameters never reduce stored bytes.",
+        "KV uses full context per request times concurrent slots, without prefix sharing or reuse.",
+        "For pinned llama.cpp, KV lower bounds round combined context to 256 tokens; upper bounds round each slot separately. The range covers unspecified unified versus per-slot layouts; kv_cache_bytes is its upper bound. Other allocator overhead must be included in explicit buffer/reservation ranges.",
+        "Batch/microbatch affect runtime buffers; supplied buffer ranges must cover those settings.",
+        "Ranges are user-supplied assumptions, not calibrated statistical prediction intervals.",
+        "Usable VRAM excludes other applications; explicit headroom is an additional reserve.",
+        "RAM process buffers must cover host copies, staging, repacking, and loading peaks; these are not inferred from artifact size.",
+        "CUDA rules assume a compatible driver/toolkit and a build targeting the stated GPU; CPU rules assume a compatible build. Neither is probed."
+      ],
+      "warnings": [
+        "The requested weight-byte split is hypothetical. Actual tensor/layer granularity may prevent this allocation; no layer count is predicted.",
+        "Synthetic profile: these values do not describe a verified computer or model."
+      ],
+      "missing_fields": []
+    }
+  }
+]
