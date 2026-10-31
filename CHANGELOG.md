@@ -1,0 +1,42 @@
+# Changelog
+
+Product releases and internal estimator versions are tracked separately. Entries describe implemented behavior unless explicitly marked as design work. No Git tag or GitHub release is created by this file.
+
+## Unreleased
+
+- Proposed Community Benchmark Agent v0.2 architecture, privacy contract, measurement protocol, implementation roadmap, and acceptance criteria. The agent, measurement adapters, upload client, and ingestion service are **not implemented**.
+
+## v0.1.0 — prepared, not published
+
+First product release candidate, based on the MVP merged into `main` at `bf0b69ad9bf260406ed3dd9980f74fe9ca3b7459`.
+
+### Added
+
+- Next.js/TypeScript forms for hardware, exact model-artifact metadata, workload, explicit memory assumptions, and placement.
+- Independent GPU/system-RAM budgets, component ranges, remaining capacity, conditional fit states, and comparison of computers against one model/workload.
+- FastAPI `/api/v1/health`, `/api/v1/simulate`, and `/api/v1/compare`, with generated TypeScript API types.
+- Standalone deterministic analytical estimator and explicitly synthetic examples.
+- PostgreSQL input/prediction snapshots with provenance, model/runtime revisions, schema and estimator versions, atomic comparison persistence, and Alembic migrations.
+- Local Host/Origin restrictions, bounded JSON requests, input validation, generic database errors, and telemetry disabled by default.
+- Python/database, frontend, and production-browser tests; CI for tests, schema/fixture drift, TypeScript, formatting, and builds.
+
+### Corrected during MVP review
+
+- Estimator **v0.1.1** accounts for pinned llama.cpp's 256-token KV padding and the range between unified and per-slot cache layouts. The raw baseline remains visible separately.
+- MHA/GQA/MQA use declared KV-head counts; supplied artifact bytes drive weight accounting, including stored MoE weights.
+- Arbitrary byte splits remain operationally unknown; runtime sequence limits are checked independently of memory fit.
+- Missing GPU metadata stays unknown, and inactive GPU allocation preserves declared device capacity.
+- Safe numeric bounds, NUL rejection, malformed/non-finite JSON handling, full schema readiness checks, migration-version gating, and append-only database guards.
+- Stable frontend drafts, relevant-computer validation, validated responses, bounded requests, honest unknown save status, precise small-byte displays, and production-mode browser CI.
+
+The complete [PR #2 review](docs/PR_2_REVIEW.md) records the 17 findings and regression tests. These corrections are already merged; they are included in the first product release rather than implying an earlier published product release.
+
+### Compatibility and evidence
+
+- Product version: **v0.1.0**. Python workspace/API/catalog/simulation packages and estimator: **0.1.1**. Frontend package: **0.1.0**. Internal estimator v0.1.0 identifies the earlier implementation and must not be reused for corrected results.
+- Required database head: `0002_snapshot_guards`; upgrade existing installations before serving requests.
+- Initial documented compatibility rule: Linux x86_64, llama.cpp v0.8.0 or its pinned commit, Llama GGUF, selected weight/KV dtypes, CPU or dedicated NVIDIA Ampere/Ada. Other combinations remain unknown/unsupported.
+- Every prediction is **experimental**. Examples and UI fixtures are **synthetic**. There are no measured benchmark records, calibrated models, numerical throughput predictions, or accuracy claims.
+- No benchmark agent, automatic uploads, public-hosting/authentication support, shared-memory/multi-GPU modeling, tensor-level offload mapping, or empirical validation is shipped.
+
+See [installation](docs/INSTALLATION.md), [draft release notes](docs/releases/v0.1.0.md), and [release verification](docs/RELEASE_VERIFICATION_v0.1.0.md). The repository's license selection remains unresolved; no license grant is introduced by these release documents.
