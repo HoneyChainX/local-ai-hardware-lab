@@ -8,7 +8,7 @@ MVP v0.1 (estimator v0.1.1) includes a Next.js/TypeScript UI, typed FastAPI endp
 
 The first **product release v0.1.0 is being prepared, not published**. It includes corrected estimator/API v0.1.1; internal estimator versions remain separate from the product release label. See the [changelog](CHANGELOG.md), [installation and limitations guide](docs/INSTALLATION.md), [draft release notes](docs/releases/v0.1.0.md), and [verification record](docs/RELEASE_VERIFICATION_v0.1.0.md).
 
-Community Benchmark Agent v0.2 is **design work only**. Its [proposed architecture](docs/BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) and [roadmap/acceptance criteria](docs/BENCHMARK_AGENT_V0.2_ROADMAP.md) define local measurements, distinct evidence types, privacy allowlists, and explicit per-upload approval. No agent, upload service, or measured benchmark capability is added to this release.
+Community Benchmark Agent v0.2 **M1 offline core** is implemented as a separate development package: private plans, explicit one-use execution consent, typed provider interfaces, closed local reports, exact preview, and private atomic export. **No runtime adapter, hardware measurement, or upload capability is implemented yet.** An approved M1 run returns `not_run`, never placeholder measurements. See the [agent quick start](agents/benchmark/README.md), [M1 guide](docs/BENCHMARK_AGENT_M1.md), [architecture](docs/BENCHMARK_AGENT_V0.2_ARCHITECTURE.md), and [roadmap](docs/BENCHMARK_AGENT_V0.2_ROADMAP.md). This unreleased work is separate from the prepared v0.1.0 product release.
 
 ## Run locally
 
@@ -122,7 +122,7 @@ Application telemetry is absent; health reports it off. Next.js telemetry is dis
 
 Measured and calibrated are reserved evidence classes; the estimator only emits experimental. No numerical tokens/sec, latency, speed bounds, or accuracy percentages are produced. Future empirical validation needs reproducible measurements, independent device-family holdouts, error analysis, and interval-coverage evaluation before stronger claims.
 
-Still missing: Metal/unified/shared-memory modeling, other runtime/version/device support, multi-GPU/eGPU, SSD offload, automatic metadata extraction, additional tensor/buffer allocation alignment (beyond the pinned 256-token KV context padding), quantized KV blocks, sliding-window/MLA/recurrent attention, mixed KV dimensions, tensor-level offload mapping, loading-peak inference, model context-limit/quality validation, scheduling/agent concurrency prediction, benchmark agents/ingestion, calibration, and validation-split storage.
+Still missing: Metal/unified/shared-memory modeling, other runtime/version/device support, multi-GPU/eGPU, SSD offload, automatic metadata extraction, additional tensor/buffer allocation alignment (beyond the pinned 256-token KV context padding), quantized KV blocks, sliding-window/MLA/recurrent attention, mixed KV dimensions, tensor-level offload mapping, loading-peak inference, model context-limit/quality validation, scheduling/agent concurrency prediction, benchmark execution/ingestion, calibration, and validation-split storage.
 
 The [technical and scientific review of PR #2](docs/PR_2_REVIEW.md) records findings, reproducible regressions, fixes, and remaining limits.
 
@@ -130,4 +130,4 @@ The original [MVP specification](docs/MVP_SPEC.md), [architecture](docs/ARCHITEC
 
 ## License
 
-License selection remains planned: Apache-2.0. This README is not a license grant; no LICENSE file has been added.
+Licensed under the [Apache License 2.0](LICENSE), adopted on `main` in commit `7b3e81a`. Third-party dependencies, model artifacts, and runtime binaries retain their own licenses; this repository does not grant rights to redistribute them.

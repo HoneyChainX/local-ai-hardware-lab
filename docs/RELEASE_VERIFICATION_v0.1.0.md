@@ -55,7 +55,7 @@ No benchmark observation tables or ingestion/upload endpoints are present. New v
 - No confirmed release-blocking software defect was found; no speculative implementation changes were made.
 - The installation/limitations guide, changelog, and draft notes describe implemented v0.1 behavior and its unvalidated scientific scope.
 - Product v0.1.0 includes corrected estimator v0.1.1; historical prediction versions remain unchanged.
-- The license remains unselected in the repository. Maintainers must resolve that decision before any later distribution requiring a license grant; these documents do not choose a license or authorize redistribution.
-- Publication/tag creation, release assets/signing, visibility changes, and implementation of the proposed benchmark agent are not performed by this PR. Final publication requires a separate maintainer decision and verification of the exact commit selected then.
+- At the original verification baseline the license was unselected. That historical gate was subsequently resolved by adoption of the [Apache License 2.0](../LICENSE) on main in `7b3e81a`. Third-party assets still require their own license review. The test results above describe their stated original baseline; they are not reattributed to a later commit.
+- Publication/tag creation, release assets/signing, visibility changes, and agent implementation were not performed by the original release-preparation PR. Subsequent unreleased [M1 offline core](BENCHMARK_AGENT_M1.md) is separate from this historical release verification. Final publication requires a separate maintainer decision and verification of the exact commit selected then.
 
 Known scientific/product limitations are listed in [installation](INSTALLATION.md) and the [draft release notes](releases/v0.1.0.md). The [v0.2 architecture](BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) and [roadmap](BENCHMARK_AGENT_V0.2_ROADMAP.md) establish future work without changing the existing evidence contract.

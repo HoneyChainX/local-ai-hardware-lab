@@ -114,6 +114,6 @@ Playwright starts fresh services and writes synthetic test estimates into that d
 - Shared/unified memory, multi-GPU/eGPU, SSD offload, quantized KV blocks, advanced attention variants, and exact tensor/layer offload placement remain unmodeled.
 - Local, single-user use only: no public-hosting authentication, request idempotency, automatic retries, benchmark runner, or benchmark upload endpoint. A timed-out request may have been saved; the UI reports that uncertainty.
 - Application and Next.js telemetry are disabled. Do not put sensitive information in free-text descriptive labels. The application does not request prompts, serial numbers, personal model paths, or hardware identifiers.
-- License selection is still pending in the repository. These instructions and release notes do not grant a license or authorize redistribution of third-party models/runtime binaries.
+- Repository code is licensed under the [Apache License 2.0](../LICENSE), adopted on main in `7b3e81a`. Third-party dependencies, models, and runtime binaries have separate licenses; verify their terms before redistribution. The unreleased offline agent has a separate [installation guide](../agents/benchmark/README.md) and does not yet execute benchmarks.
 
 See the [draft release notes](releases/v0.1.0.md), [verification record](RELEASE_VERIFICATION_v0.1.0.md), and [MVP scientific specification](MVP_SPEC.md) for the exact release scope.
