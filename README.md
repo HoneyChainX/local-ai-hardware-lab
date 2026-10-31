@@ -6,6 +6,10 @@ MVP v0.1 (estimator v0.1.1) includes a Next.js/TypeScript UI, typed FastAPI endp
 
 **There are no verified benchmarks, calibration results, performance predictions, or accuracy claims.** Every estimate is `experimental`. All included example computers, model artifacts, and overhead ranges are explicitly **synthetic**. They are not recommendations or measured overhead defaults.
 
+The first **product release v0.1.0 is being prepared, not published**. It includes corrected estimator/API v0.1.1; internal estimator versions remain separate from the product release label. See the [changelog](CHANGELOG.md), [installation and limitations guide](docs/INSTALLATION.md), [draft release notes](docs/releases/v0.1.0.md), and [verification record](docs/RELEASE_VERIFICATION_v0.1.0.md).
+
+Community Benchmark Agent v0.2 is **design work only**. Its [proposed architecture](docs/BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) and [roadmap/acceptance criteria](docs/BENCHMARK_AGENT_V0.2_ROADMAP.md) define local measurements, distinct evidence types, privacy allowlists, and explicit per-upload approval. No agent, upload service, or measured benchmark capability is added to this release.
+
 ## Run locally
 
 Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 24, npm, and Docker Compose (or PostgreSQL 17). Dependencies are locked in `uv.lock` and `package-lock.json`.
