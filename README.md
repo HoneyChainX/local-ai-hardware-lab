@@ -2,7 +2,7 @@
 
 **Predict Before You Buy** — an experimental analytical memory budget for hypothetical local language-model configurations.
 
-MVP v0.1 includes a Next.js/TypeScript UI, typed FastAPI endpoints, a standalone deterministic Python estimator, and PostgreSQL input/prediction snapshots. No GPU, inference runtime, or model download is needed to develop it.
+MVP v0.1 (estimator v0.1.1) includes a Next.js/TypeScript UI, typed FastAPI endpoints, a standalone deterministic Python estimator, and PostgreSQL input/prediction snapshots. No GPU, inference runtime, or model download is needed to develop it.
 
 **There are no verified benchmarks, calibration results, performance predictions, or accuracy claims.** Every estimate is `experimental`. All included example computers, model artifacts, and overhead ranges are explicitly **synthetic**. They are not recommendations or measured overhead defaults.
 
@@ -44,12 +44,12 @@ The application is intended for local, single-user use. It has no authentication
 
 ## What the estimate means
 
-- All calculations use integer **bytes**. UI capacities and ranges use **GiB = 2³⁰ bytes**, rounded for display; the API retains exact byte counts.
+- All calculations use integer **bytes**. UI capacities and ranges use **GiB = 2³⁰ bytes**, rounded for display; the API and expandable result JSON retain exact byte counts; small nonzero values display in bytes.
 - Stored weight memory uses **supplied artifact bytes**, not parameter count multiplied by quantization bits. Active MoE parameters do not reduce stored weights. Artifact size is an analytical proxy for resident weights, not a claim about backend tensor allocation or repacking.
-- Full-attention KV baseline: `2 × layers × context_tokens × kv_heads × head_dim × dtype_bytes × concurrent_requests`. MHA, GQA, and MQA use their declared KV-head counts. Only equal K/V dimensions and unquantized `f16`, `bf16`, and `f32` KV are modeled.
-- Context is the allocated maximum **per request**. Input plus output token counts must fit it. Concurrent slots multiply reserved KV capacity; batch and microbatch describe processing chunks and do not multiply KV. No scheduler, shared-prefix, latency, or concurrency performance is predicted.
+- Full-attention KV baseline: `2 × layers × context_tokens × kv_heads × head_dim × dtype_bytes × concurrent_requests`. MHA, GQA, and MQA use their declared KV-head counts. Only equal K/V dimensions and unquantized `f16`, `bf16`, and `f32` KV are modeled. The response separates `kv_cache_baseline_bytes` from `kv_cache_allocation_bytes`. For the pinned llama.cpp version, the allocation range rounds combined context **up to a multiple of 256** for its lower bound and each slot separately for its upper bound. This covers unspecified unified/per-slot layouts; a capacity inside the range is borderline, not a definite failure. `kv_cache_bytes` retains the upper bound, while `allocated_context_tokens_per_request` records the per-slot upper context and `kv_allocation_policy` records the policy. Other runtime versions receive a flagged analytical baseline only.
+- Context is the allocated maximum **per request**. Input plus output token counts must fit it. Concurrent slots multiply reserved KV capacity; batch and microbatch describe processing chunks and do not multiply KV. No scheduler, shared-prefix, latency, or concurrency performance is predicted. The pinned llama.cpp rule flags more than 256 slots as unsupported, independently of memory fit.
 - GPU allocation sums GPU weights, GPU KV, compute buffers, and runtime reservation. RAM allocation sums CPU weights, CPU KV, process buffers, and runtime reservation. Explicit headroom is then added to each required budget. RAM process ranges must cover host copies, staging, repacking, and loading peaks. Usable VRAM should already exclude other applications.
-- CPU, GPU, and user-specified split weight placement are available; KV placement is separate. Byte splits are **hypothetical** and may not map to actual tensors/layers. No layer counts or offloading speeds are inferred. Split/CPU weights with a whole GPU KV cache have unknown operational compatibility.
+- CPU, GPU, and user-specified split weight placement are available; KV placement is separate. Byte splits are **hypothetical** and may not map to actual tensors/layers. No layer counts or offloading speeds are inferred. Every arbitrary split remains operationally **unknown**, even if its theoretical budget fits. Split/CPU weights with a whole GPU KV cache also have unknown operational compatibility. Full GPU weights with CPU KV can receive conditional `supported_with_offload`; CPU-only allocations do not imply GPU acceleration.
 - Supply both bounds of applicable buffer, reservation, and headroom ranges. GPU ranges are irrelevant for CPU-only allocation. Missing bounds/metadata remain unknown; no hidden overhead defaults fill them. The synthetic examples are the only prefilled assumptions.
 - Ranges describe assumptions, **not confidence intervals or validated bounds**. Changing batch/context/runtime settings requires reviewing buffer assumptions. Overhead scaling is not inferred.
 
@@ -67,7 +67,9 @@ The initial documented compatibility rule is deliberately narrow: llama.cpp **v0
 
 See `/docs` for full schemas. Invalid values return 422. Incomplete scientific metadata returns a saved 200 response with explicit unknowns. Responses include input snapshots, component ranges, provenance, evidence, assumptions, limitations, estimator version, and prediction IDs. Comparison also returns a comparison ID. A storage failure returns 503 and rolls back the entire transaction; results are never silently discarded or partially saved.
 
-Each successful request stores immutable snapshots in `hardware_profiles`, `model_artifacts`, `runtime_profiles`, `workload_profiles`, and `predictions`. Comparisons share model/workload snapshots. UUID references, schema versions, creation times, estimator versions, and indexed foreign keys preserve reproducibility. There are no update/delete endpoints or seeded prediction/benchmark records.
+Readiness and writes require migration `0002_snapshot_guards`; run `alembic upgrade head` on an existing v0.1 installation. Historical snapshots are retained unchanged, including their original estimator version. Estimator v0.1.0 is reproducible from commit `d0ecc115d6d8deb23ce71b9577e94c72274fcb5b`; v0.1.1 records the corrected allocation policy.
+
+Each successful request stores immutable snapshots in `hardware_profiles`, `model_artifacts`, `runtime_profiles`, `workload_profiles`, and `predictions`. Comparisons share model/workload snapshots. UUID references, schema versions, creation times, estimator versions, and indexed foreign keys preserve reproducibility. PostgreSQL triggers reject UPDATE, DELETE, and TRUNCATE on all five snapshot tables. Privileged administrators can still change the schema; this is not a cryptographic audit log. There are no update/delete endpoints or seeded prediction/benchmark records.
 
 Produce an example API request without inventing real model metadata:
 
@@ -95,7 +97,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 ```
 
-Without `TEST_DATABASE_URL`, PostgreSQL integration tests are explicitly skipped; pure estimator and request-validation tests still run. CI supplies PostgreSQL and runs the full suite. Browser tests start API/frontend services if needed and save synthetic requests into `DATABASE_URL`; run migrations first. They exercise real HTTP simulation/comparison, missing metadata, and a mobile viewport.
+Without `TEST_DATABASE_URL`, PostgreSQL integration tests are explicitly skipped; pure estimator and request-validation tests still run. CI supplies PostgreSQL and runs the full suite. Browser tests start fresh API/frontend services and save synthetic requests into `DATABASE_URL`; run migrations first and leave ports 3000/8000 free. CI runs the browser flow against the production build; local tests use the development server. Use `CI=1 npm run test:e2e` after `npm run build` to reproduce the production test. They exercise real HTTP simulation/comparison, missing metadata, and a mobile viewport.
 
 Tests cover deterministic arithmetic, known MHA/GQA/MQA KV sizes, exact Q4/Q8 artifact sizes, context/concurrency scaling, offload placement, independent RAM/VRAM failures, headroom boundaries, incomplete metadata, unsupported configurations, API validation, migrations, transactional rollback, UI uncertainty/error handling, and shared comparison workloads. These tests verify software behavior and formulas; they do **not** establish empirical accuracy.
 
@@ -110,11 +112,15 @@ Generated TypeScript types and synthetic analytical UI fixtures are checked for 
 
 ## Privacy and missing capabilities
 
+The local API accepts only `localhost`/`127.0.0.1` Host values, rejects untrusted browser origins, and requires `application/json` for writes. `LAHL_UI_ORIGINS` can explicitly allow another local UI port (no wildcards or remote origins). Bodies are limited to 256 KiB and 64 nesting levels; non-finite JSON numbers and NUL text are rejected. Memory inputs and derived KV allocations are bounded to 1 PiB per component so totals remain exact JavaScript integers. Browser requests time out after 15 seconds; an unconfirmed response has **unknown save status**, so automatic retries are disabled. These boundaries do not add authentication or make the service suitable for public hosting.
+
 Application telemetry is absent; health reports it off. Next.js telemetry is disabled in npm scripts and CI. There are no analytics SDKs, external fonts, hardware probing, benchmark uploads, remote model lookups, prompt fields, serial numbers, or personal file-path fields. Requests contain counts and declared metadata only. Do not put sensitive information into descriptive labels. API request-body logging is absent, and database failures return generic errors without SQL or connection credentials.
 
 Measured and calibrated are reserved evidence classes; the estimator only emits experimental. No numerical tokens/sec, latency, speed bounds, or accuracy percentages are produced. Future empirical validation needs reproducible measurements, independent device-family holdouts, error analysis, and interval-coverage evaluation before stronger claims.
 
-Still missing: Metal/unified/shared-memory modeling, other runtime/version/device support, multi-GPU/eGPU, SSD offload, automatic metadata extraction, backend allocation alignment/padding, quantized KV blocks, sliding-window/MLA/recurrent attention, mixed KV dimensions, tensor-level offload mapping, loading-peak inference, model context-limit/quality validation, scheduling/agent concurrency prediction, benchmark agents/ingestion, calibration, and validation-split storage.
+Still missing: Metal/unified/shared-memory modeling, other runtime/version/device support, multi-GPU/eGPU, SSD offload, automatic metadata extraction, additional tensor/buffer allocation alignment (beyond the pinned 256-token KV context padding), quantized KV blocks, sliding-window/MLA/recurrent attention, mixed KV dimensions, tensor-level offload mapping, loading-peak inference, model context-limit/quality validation, scheduling/agent concurrency prediction, benchmark agents/ingestion, calibration, and validation-split storage.
+
+The [technical and scientific review of PR #2](docs/PR_2_REVIEW.md) records findings, reproducible regressions, fixes, and remaining limits.
 
 The original [MVP specification](docs/MVP_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [task 001](docs/CODEX_TASK_001.md) remain the product baseline.
 

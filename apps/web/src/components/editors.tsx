@@ -20,7 +20,11 @@ export function ComputerEditor({
     onChange({ ...value, hardware: { ...hardware, ...patch } });
   }
   return (
-    <section className="card computer" aria-label={`Computer ${number}`}>
+    <section
+      className="card computer"
+      aria-label={`Computer ${number}`}
+      data-computer-index={number}
+    >
       <div className="card-heading">
         <h3>
           <span className="index">{String(number).padStart(2, "0")}</span>{" "}

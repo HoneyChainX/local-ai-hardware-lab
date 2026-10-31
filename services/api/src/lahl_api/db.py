@@ -3,11 +3,19 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from lahl_simulation.schemas import Estimate
-from sqlalchemy import DateTime, ForeignKey, String, create_engine, func
+from sqlalchemy import DateTime, ForeignKey, String, create_engine, func, text
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 DEFAULT_DATABASE_URL = "postgresql+psycopg://lab:lab@127.0.0.1:5432/lab"
+SCHEMA_REVISION = "0002_snapshot_guards"
+
+
+def assert_schema_revision(connection):
+    revisions = connection.execute(text("SELECT version_num FROM alembic_version")).scalars()
+    if set(revisions) != {SCHEMA_REVISION}:
+        raise SQLAlchemyError("Database migration revision does not match the application")
 
 
 def database_url() -> str:

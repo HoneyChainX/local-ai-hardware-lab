@@ -17,7 +17,12 @@ function Budget({ label, budget }: { label: string; budget: Estimate["gpu"] }) {
     <section className="budget" aria-label={`${label} budget`}>
       <div className="budget-heading">
         <h4>{label}</h4>
-        <span>{formatBytes(budget.capacity_bytes)} capacity</span>
+        <span>
+          {!budget.used && "Not used"}
+          {budget.capacity_bytes != null &&
+            `${!budget.used ? " · " : ""}${formatBytes(budget.capacity_bytes)} capacity`}
+          {budget.used && budget.capacity_bytes == null && "Unknown capacity"}
+        </span>
       </div>
       <dl>
         {Object.entries(budget.components).map(([name, range]) => (
@@ -121,8 +126,16 @@ export function ResultPanel({
         <Budget label="System RAM" budget={result.ram} />
       </div>
       <p>
-        KV-cache baseline: <strong>{formatBytes(result.kv_cache_bytes)}</strong>
-        . Theoretical memory fit: <strong>{result.theoretical_fit}</strong>.
+        KV-cache baseline:{" "}
+        <strong>{formatBytes(result.kv_cache_baseline_bytes)}</strong>. Budgeted
+        KV allocation:{" "}
+        <strong>{formatRange(result.kv_cache_allocation_bytes)}</strong>.
+        Theoretical memory fit: <strong>{result.theoretical_fit}</strong>.
+      </p>
+      <p className="hint">
+        Per-slot context upper bound:{" "}
+        {result.allocated_context_tokens_per_request ?? "unknown"} tokens.
+        Policy: {result.kv_allocation_policy}.
       </p>
       <h4>Runtime compatibility: {result.compatibility.status}</h4>
       <ul>
@@ -187,7 +200,7 @@ export function ResultPanel({
         </ul>
         <details>
           <summary>Exact inputs and byte counts</summary>
-          <pre>{JSON.stringify(result.inputs, null, 2)}</pre>
+          <pre>{JSON.stringify(result, null, 2)}</pre>
         </details>
       </details>
     </article>

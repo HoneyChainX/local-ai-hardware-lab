@@ -1,10 +1,19 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-ByteCount = Annotated[int, Field(strict=True, ge=0, le=2**50)]
+MAX_INPUT_BYTES = 2**50
+ByteCount = Annotated[int, Field(strict=True, ge=0, le=MAX_INPUT_BYTES)]
 PositiveCount = Annotated[int, Field(strict=True, gt=0, le=1_000_000)]
-Text = Annotated[str, Field(min_length=1, max_length=200)]
+
+
+def storable_text(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("text must not contain NUL characters")
+    return value
+
+
+Text = Annotated[str, Field(min_length=1, max_length=200), AfterValidator(storable_text)]
 
 
 class Schema(BaseModel):
@@ -30,6 +39,13 @@ class ByteRange(Schema):
 class RemainingRange(Schema):
     lower: int
     upper: int
+
+
+class AssumptionRange(ByteRange):
+    # Bound inputs independently of summed output ranges. Five components of at most
+    # 1 PiB remain exact JavaScript integers, including signed remaining capacity.
+    lower: ByteCount
+    upper: ByteCount
 
 
 class GPU(Schema):
@@ -124,12 +140,12 @@ class Placement(Schema):
 
 
 class MemoryAssumptions(Schema):
-    gpu_compute: ByteRange | None = None
-    gpu_runtime: ByteRange | None = None
-    gpu_headroom: ByteRange | None = None
-    ram_process: ByteRange | None = None
-    ram_runtime: ByteRange | None = None
-    ram_headroom: ByteRange | None = None
+    gpu_compute: AssumptionRange | None = None
+    gpu_runtime: AssumptionRange | None = None
+    gpu_headroom: AssumptionRange | None = None
+    ram_process: AssumptionRange | None = None
+    ram_runtime: AssumptionRange | None = None
+    ram_headroom: AssumptionRange | None = None
 
 
 class Configuration(Schema):
@@ -150,6 +166,23 @@ class SimulationRequest(Schema):
         if placement.weights == "split" and self.model.artifact_bytes is not None:
             if not 0 < placement.gpu_weight_bytes < self.model.artifact_bytes:
                 raise ValueError("split gpu_weight_bytes must be between zero and artifact_bytes")
+        model = self.model
+        if all(value is not None for value in (model.layers, model.kv_heads, model.head_dim)):
+            context = ((self.workload.context_tokens + 255) // 256) * 256
+            # Largest supported unquantized dtype is f32 (4 bytes); use the supplied
+            # dtype when known. This also bounds incomplete/unsupported requests safely.
+            scalar_bytes = {"f16": 2, "bf16": 2, "f32": 4}.get((model.kv_dtype or "").lower(), 4)
+            kv_bytes = (
+                2
+                * model.layers
+                * context
+                * model.kv_heads
+                * model.head_dim
+                * scalar_bytes
+                * self.workload.concurrent_requests
+            )
+            if kv_bytes > MAX_INPUT_BYTES:
+                raise ValueError("derived KV memory exceeds the supported 1 PiB byte limit")
         return self
 
 
@@ -169,6 +202,7 @@ Fit = Literal["fits", "exceeds", "borderline", "unknown"]
 
 
 class MemoryBudget(Schema):
+    used: bool
     capacity_bytes: ByteCount | None
     components: dict[str, ByteRange | None]
     allocation_bytes: ByteRange | None
@@ -195,6 +229,10 @@ class Estimate(Schema):
     gpu: MemoryBudget
     ram: MemoryBudget
     kv_cache_bytes: int | None
+    kv_cache_baseline_bytes: int | None
+    kv_cache_allocation_bytes: ByteRange | None
+    allocated_context_tokens_per_request: int | None
+    kv_allocation_policy: str
     theoretical_fit: Fit
     fit_state: Literal["supported", "supported_with_offload", "unlikely", "unknown_unsupported"]
     compatibility: Compatibility

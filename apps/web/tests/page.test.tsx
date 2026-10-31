@@ -35,6 +35,7 @@ describe("memory budgeting workflow", () => {
     expect(
       within(result).getByText(
         /not calibrated statistical prediction intervals/,
+        { selector: "li" },
       ),
     ).toBeInTheDocument();
     expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/simulate");
@@ -82,15 +83,13 @@ describe("memory budgeting workflow", () => {
   it("shows validation errors without inventing a result", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue({
-          ok: false,
-          status: 422,
-          json: async () => ({
-            detail: [{ msg: "lower must not exceed upper" }],
-          }),
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        json: async () => ({
+          detail: [{ msg: "lower must not exceed upper" }],
         }),
+      }),
     );
     render(<Home />);
     fireEvent.click(

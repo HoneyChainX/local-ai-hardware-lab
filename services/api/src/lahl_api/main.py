@@ -15,8 +15,11 @@ from lahl_simulation.schemas import (
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from starlette.middleware import Middleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from lahl_api import db
+from lahl_api.boundary import LocalBoundary
 
 
 class PredictionResponse(Schema):
@@ -50,9 +53,13 @@ def create_app(engine=None) -> FastAPI:
 
     app = FastAPI(
         title="Local AI Hardware Lab",
-        version="0.1.0",
+        version=ESTIMATOR_VERSION,
         lifespan=lifespan,
         description="Local, experimental memory estimates. No measured performance data.",
+        middleware=[
+            Middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"]),
+            Middleware(LocalBoundary),
+        ],
     )
 
     @app.exception_handler(SQLAlchemyError)
@@ -69,8 +76,10 @@ def create_app(engine=None) -> FastAPI:
     def health():
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-            # Missing migrations must not look like a ready installation.
-            connection.execute(text("SELECT id FROM predictions LIMIT 0"))
+            db.assert_schema_revision(connection)
+            # Check every mapped column without scanning rows or mutating the schema.
+            for table in db.Base.metadata.sorted_tables:
+                connection.execute(table.select().limit(0))
         return HealthResponse(
             status="ok",
             database="ready",
@@ -81,6 +90,7 @@ def create_app(engine=None) -> FastAPI:
     def simulate(request: SimulationRequest):
         result = estimate(request)
         with Session(engine) as session, session.begin():
+            db.assert_schema_revision(session.connection())
             model = db.ModelArtifact(data=request.model.model_dump(mode="json"))
             workload = db.WorkloadProfile(data=request.workload.model_dump(mode="json"))
             session.add_all([model, workload])
@@ -103,6 +113,7 @@ def create_app(engine=None) -> FastAPI:
         ]
         predictions = []
         with Session(engine) as session, session.begin():
+            db.assert_schema_revision(session.connection())
             model = db.ModelArtifact(data=request.model.model_dump(mode="json"))
             workload = db.WorkloadProfile(data=request.workload.model_dump(mode="json"))
             session.add_all([model, workload])

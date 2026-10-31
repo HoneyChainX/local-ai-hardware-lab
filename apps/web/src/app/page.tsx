@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import exampleData from "@catalog/examples.json";
 import {
   ComputerEditor,
@@ -27,6 +27,8 @@ export default function Home() {
     examples.slice(0, 2).map((example) => example.request.configuration),
   );
   const [epoch, setEpoch] = useState(0);
+  const [computerIds, setComputerIds] = useState([0, 1]);
+  const nextComputerId = useRef(2);
   const [predictions, setPredictions] = useState<PredictionResponse[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,11 +49,13 @@ export default function Home() {
       ),
     ]);
     setPredictions([]);
+    setComputerIds([nextComputerId.current++, nextComputerId.current++]);
     setError(null);
     setDirty(false);
     setEpoch((value) => value + 1);
   }
   async function run(mode: "simulate" | "compare") {
+    if (pending) return;
     setPending(true);
     setError(null);
     try {
@@ -72,6 +76,22 @@ export default function Home() {
     } finally {
       setPending(false);
     }
+  }
+  function validate(form: HTMLFormElement, mode: "simulate" | "compare") {
+    const controls = form.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement
+    >("input, select");
+    for (const control of controls) {
+      const computer = control.closest<HTMLElement>("[data-computer-index]");
+      if (
+        mode === "simulate" &&
+        computer &&
+        computer.dataset.computerIndex !== "1"
+      )
+        continue;
+      if (!control.reportValidity()) return false;
+    }
+    return true;
   }
   return (
     <>
@@ -123,9 +143,10 @@ export default function Home() {
           </div>
         </section>
         <form
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            void run("simulate");
+            if (validate(event.currentTarget, "simulate")) void run("simulate");
           }}
         >
           <fieldset disabled={pending} className="form-body">
@@ -158,7 +179,7 @@ export default function Home() {
             <div className="computer-grid">
               {computers.map((computer, index) => (
                 <ComputerEditor
-                  key={`${epoch}-${index}`}
+                  key={`${epoch}-${computerIds[index]}`}
                   number={index + 1}
                   value={computer}
                   onChange={(value) => {
@@ -173,7 +194,9 @@ export default function Home() {
                           setComputers((previous) =>
                             previous.filter((_, i) => i !== index),
                           );
-                          setEpoch((value) => value + 1);
+                          setComputerIds((previous) =>
+                            previous.filter((_, i) => i !== index),
+                          );
                           changed();
                         }
                       : undefined
@@ -186,6 +209,8 @@ export default function Home() {
               type="button"
               disabled={computers.length >= 10}
               onClick={() => {
+                const addedId = nextComputerId.current++;
+                setComputerIds((previous) => [...previous, addedId]);
                 setComputers((previous) => [
                   ...previous,
                   {
@@ -210,7 +235,7 @@ export default function Home() {
                 type="button"
                 onClick={(event) => {
                   const form = event.currentTarget.form;
-                  if (form?.reportValidity()) void run("compare");
+                  if (form && validate(form, "compare")) void run("compare");
                 }}
               >
                 Compare computers <span aria-hidden="true">↗</span>

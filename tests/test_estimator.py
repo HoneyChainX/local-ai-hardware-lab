@@ -90,7 +90,7 @@ def test_batch_and_input_output_counts_do_not_multiply_reserved_kv(request_data)
 def test_split_conserves_weights_and_places_kv_in_ram():
     request = SimulationRequest.model_validate(load_examples()[1]["request"])
     result = estimate(request)
-    assert result.fit_state == "supported_with_offload"
+    assert result.fit_state == "unknown_unsupported"
     assert result.gpu.components["weights"].lower == 3 * G
     assert result.ram.components["weights"].lower == G
     assert result.ram.components["kv_cache"].lower == G // 2

@@ -48,7 +48,7 @@ def pg_engine():
 
 @pytest.fixture
 def client(pg_engine):
-    with TestClient(create_app(pg_engine)) as client:
+    with TestClient(create_app(pg_engine), base_url="http://127.0.0.1") as client:
         yield client
 
 

@@ -22,7 +22,9 @@ test("simulate, compare, and explain missing metadata through the real API", asy
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(2);
   await expect(
-    page.getByText("Supported with offload under assumptions", { exact: true }),
+    page
+      .getByRole("article", { name: /Result for Synthetic 6/ })
+      .getByText("Unknown / unsupported", { exact: true }),
   ).toBeVisible();
   await page.getByLabel("KV heads", { exact: true }).fill("");
   await page.getByRole("button", { name: "Estimate first computer" }).click();

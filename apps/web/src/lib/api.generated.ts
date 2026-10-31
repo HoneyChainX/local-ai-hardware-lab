@@ -55,6 +55,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssumptionRange */
+        AssumptionRange: {
+            /** Lower */
+            lower: number;
+            /** Upper */
+            upper: number;
+        };
         /** ByteRange */
         ByteRange: {
             /** Lower */
@@ -115,6 +122,13 @@ export interface components {
             ram: components["schemas"]["MemoryBudget"];
             /** Kv Cache Bytes */
             kv_cache_bytes: number | null;
+            /** Kv Cache Baseline Bytes */
+            kv_cache_baseline_bytes: number | null;
+            kv_cache_allocation_bytes: components["schemas"]["ByteRange"] | null;
+            /** Allocated Context Tokens Per Request */
+            allocated_context_tokens_per_request: number | null;
+            /** Kv Allocation Policy */
+            kv_allocation_policy: string;
             /**
              * Theoretical Fit
              * @enum {string}
@@ -201,15 +215,17 @@ export interface components {
         };
         /** MemoryAssumptions */
         MemoryAssumptions: {
-            gpu_compute?: components["schemas"]["ByteRange"] | null;
-            gpu_runtime?: components["schemas"]["ByteRange"] | null;
-            gpu_headroom?: components["schemas"]["ByteRange"] | null;
-            ram_process?: components["schemas"]["ByteRange"] | null;
-            ram_runtime?: components["schemas"]["ByteRange"] | null;
-            ram_headroom?: components["schemas"]["ByteRange"] | null;
+            gpu_compute?: components["schemas"]["AssumptionRange"] | null;
+            gpu_runtime?: components["schemas"]["AssumptionRange"] | null;
+            gpu_headroom?: components["schemas"]["AssumptionRange"] | null;
+            ram_process?: components["schemas"]["AssumptionRange"] | null;
+            ram_runtime?: components["schemas"]["AssumptionRange"] | null;
+            ram_headroom?: components["schemas"]["AssumptionRange"] | null;
         };
         /** MemoryBudget */
         MemoryBudget: {
+            /** Used */
+            used: boolean;
             /** Capacity Bytes */
             capacity_bytes: number | null;
             /** Components */

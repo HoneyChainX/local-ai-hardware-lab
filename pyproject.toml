@@ -1,11 +1,15 @@
 [project]
 name = "local-ai-hardware-lab"
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.12"
 dependencies = ["lahl-api", "lahl-simulation", "lahl-catalog"]
 
 [dependency-groups]
-dev = ["pytest>=8.3,<10", "httpx>=0.28,<1", "ruff>=0.14,<1"]
+dev = [
+    "pytest>=8.3,<10",
+    "ruff>=0.14,<1",
+    "httpx2>=2.16,<3",
+]
 
 [tool.uv.workspace]
 members = ["services/api", "packages/simulation", "packages/catalog"]

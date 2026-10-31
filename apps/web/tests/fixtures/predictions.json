@@ -2,7 +2,7 @@
   {
     "prediction_id": "00000000-0000-0000-0000-000000000001",
     "result": {
-      "estimator_version": "0.1.0",
+      "estimator_version": "0.1.1",
       "units": "bytes",
       "inputs": {
         "configuration": {
@@ -95,6 +95,7 @@
         }
       },
       "gpu": {
+        "used": true,
         "capacity_bytes": 12884901888,
         "components": {
           "weights": {
@@ -133,6 +134,7 @@
         "fit": "fits"
       },
       "ram": {
+        "used": true,
         "capacity_bytes": 34359738368,
         "components": {
           "weights": {
@@ -171,6 +173,13 @@
         "fit": "fits"
       },
       "kv_cache_bytes": 536870912,
+      "kv_cache_baseline_bytes": 536870912,
+      "kv_cache_allocation_bytes": {
+        "lower": 536870912,
+        "upper": 536870912
+      },
+      "allocated_context_tokens_per_request": 4096,
+      "kv_allocation_policy": "llama_cpp_v0_8_0_256_token_layout_range",
       "theoretical_fit": "fits",
       "fit_state": "supported",
       "compatibility": {
@@ -180,7 +189,10 @@
         ],
         "sources": [
           "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/docs/build.md",
-          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md"
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-context.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-kv-cache.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-cparams.h"
         ]
       },
       "evidence": {
@@ -191,6 +203,7 @@
         "Fit states are conditional on declared inputs and ranges, not verified execution support.",
         "Artifact bytes represent stored weights; active MoE parameters never reduce stored bytes.",
         "KV uses full context per request times concurrent slots, without prefix sharing or reuse.",
+        "For pinned llama.cpp, KV lower bounds round combined context to 256 tokens; upper bounds round each slot separately. The range covers unspecified unified versus per-slot layouts; kv_cache_bytes is its upper bound. Other allocator overhead must be included in explicit buffer/reservation ranges.",
         "Batch/microbatch affect runtime buffers; supplied buffer ranges must cover those settings.",
         "Ranges are user-supplied assumptions, not calibrated statistical prediction intervals.",
         "Usable VRAM excludes other applications; explicit headroom is an additional reserve.",
@@ -206,7 +219,7 @@
   {
     "prediction_id": "00000000-0000-0000-0000-000000000002",
     "result": {
-      "estimator_version": "0.1.0",
+      "estimator_version": "0.1.1",
       "units": "bytes",
       "inputs": {
         "configuration": {
@@ -299,6 +312,7 @@
         }
       },
       "gpu": {
+        "used": true,
         "capacity_bytes": 6442450944,
         "components": {
           "weights": {
@@ -337,6 +351,7 @@
         "fit": "fits"
       },
       "ram": {
+        "used": true,
         "capacity_bytes": 17179869184,
         "components": {
           "weights": {
@@ -375,16 +390,26 @@
         "fit": "fits"
       },
       "kv_cache_bytes": 536870912,
+      "kv_cache_baseline_bytes": 536870912,
+      "kv_cache_allocation_bytes": {
+        "lower": 536870912,
+        "upper": 536870912
+      },
+      "allocated_context_tokens_per_request": 4096,
+      "kv_allocation_policy": "llama_cpp_v0_8_0_256_token_layout_range",
       "theoretical_fit": "fits",
-      "fit_state": "supported_with_offload",
+      "fit_state": "unknown_unsupported",
       "compatibility": {
-        "status": "documented",
+        "status": "unknown",
         "reasons": [
-          "Upstream documents the runtime capabilities; this computer, build, driver, artifact, and requested allocation have not been executed or verified."
+          "A weight-byte split does not establish a realizable tensor/layer allocation. Operational support remains unknown without backend-specific placement evidence."
         ],
         "sources": [
           "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/docs/build.md",
-          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md"
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/tools/server/README.md",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-context.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-kv-cache.cpp",
+          "https://github.com/ggml-org/llama.cpp/blob/8642541b255bfb5dc39cd351a178be09013a55d6/src/llama-cparams.h"
         ]
       },
       "evidence": {
@@ -395,6 +420,7 @@
         "Fit states are conditional on declared inputs and ranges, not verified execution support.",
         "Artifact bytes represent stored weights; active MoE parameters never reduce stored bytes.",
         "KV uses full context per request times concurrent slots, without prefix sharing or reuse.",
+        "For pinned llama.cpp, KV lower bounds round combined context to 256 tokens; upper bounds round each slot separately. The range covers unspecified unified versus per-slot layouts; kv_cache_bytes is its upper bound. Other allocator overhead must be included in explicit buffer/reservation ranges.",
         "Batch/microbatch affect runtime buffers; supplied buffer ranges must cover those settings.",
         "Ranges are user-supplied assumptions, not calibrated statistical prediction intervals.",
         "Usable VRAM excludes other applications; explicit headroom is an additional reserve.",

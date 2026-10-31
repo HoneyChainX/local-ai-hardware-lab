@@ -74,7 +74,7 @@ def test_missing_metadata_returns_unknown_not_fabricated_values(client, request_
 
 
 def test_validation_and_client_cannot_inject_measured_evidence(request_data):
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         request_data["evidence"] = {"level": "measured"}
         assert client.post("/api/v1/simulate", json=request_data).status_code == 422
         request_data.pop("evidence")
@@ -84,7 +84,7 @@ def test_validation_and_client_cannot_inject_measured_evidence(request_data):
 
 @pytest.mark.parametrize("count", [0, 1, 11])
 def test_comparison_rejects_invalid_candidate_count(request_data, count):
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         response = client.post(
             "/api/v1/compare",
             json={
@@ -98,7 +98,7 @@ def test_comparison_rejects_invalid_candidate_count(request_data, count):
 
 def test_comparison_rejects_candidate_specific_workloads(request_data):
     candidate = dict(request_data["configuration"], workload=request_data["workload"])
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
         response = client.post(
             "/api/v1/compare",
             json={
@@ -113,7 +113,7 @@ def test_comparison_rejects_candidate_specific_workloads(request_data):
 def test_database_unavailable_is_explicit_503(request_data):
     engine = db.make_engine("postgresql+psycopg://lab:lab@127.0.0.1:1/lab_test")
     try:
-        with TestClient(create_app(engine)) as client:
+        with TestClient(create_app(engine), base_url="http://127.0.0.1") as client:
             assert client.get("/api/v1/health").status_code == 503
             response = client.post("/api/v1/simulate", json=request_data)
             assert response.status_code == 503
@@ -153,7 +153,7 @@ def test_migrations_round_trip_and_missing_schema_health(pg_engine, migrate_sche
     assert "predictions" in inspect(pg_engine).get_table_names()
     migrate_schema(pg_engine, "base", downgrade=True)
     assert "predictions" not in inspect(pg_engine).get_table_names()
-    with TestClient(create_app(pg_engine)) as client:
+    with TestClient(create_app(pg_engine), base_url="http://127.0.0.1") as client:
         assert client.get("/api/v1/health").status_code == 503
     migrate_schema(pg_engine)
     assert "predictions" in inspect(pg_engine).get_table_names()
