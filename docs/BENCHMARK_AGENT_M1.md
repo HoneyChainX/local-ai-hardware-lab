@@ -1,5 +1,7 @@
 # Community Benchmark Agent M1 — offline implementation
 
+Historical M1 behavior at 0.2.0a1 is recorded below. The default offline adapter remains available; current 0.2.0a2 adds the opt-in [M2 adapter](BENCHMARK_AGENT_M2.md). The M1 JSON Schema is frozen; `scripts/export_benchmark_schema.py` now generates the separate M2 schema. M2 accepts legacy M1 reports and omits new fields when explicitly re-exporting that wire version; M2 runtime observations cannot masquerade as M1 reports. Existing files are never rewritten automatically.
+
 M1 adds `agents/benchmark` (`lahl-benchmark-agent`, import `lahl_benchmark`) and `packages/benchmark_schema` (`lahl-benchmark-schema`). Both are development version **0.2.0a1**, Apache-2.0, and install independently of the estimator/API/database/frontend. No package or product release is published. The [agent README](../agents/benchmark/README.md) provides installation and CLI commands.
 
 ## Delivered boundary

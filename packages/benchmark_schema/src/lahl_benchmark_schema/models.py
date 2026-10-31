@@ -7,8 +7,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-AGENT_VERSION = "0.2.0a1"
-SCHEMA_VERSION = "0.2.0-m1"
+AGENT_VERSION = "0.2.0a2"
+SCHEMA_VERSION = "0.2.0-m2"
 MAX_SAFE_INTEGER = 2**53 - 1
 Count = Annotated[int, Field(strict=True, ge=0, le=MAX_SAFE_INTEGER)]
 PositiveCount = Annotated[int, Field(strict=True, gt=0, le=MAX_SAFE_INTEGER)]
@@ -28,6 +28,15 @@ Reason = Literal[
     "counter_unavailable",
     "clock_resolution",
     "coverage_gap",
+    "unsupported_platform",
+    "unsupported_runtime",
+    "unsupported_backend",
+    "unsupported_profile",
+    "plan_changed",
+    "unsafe_environment",
+    "protocol_mismatch",
+    "runtime_exited",
+    "port_conflict",
 ]
 
 
@@ -52,7 +61,7 @@ METRIC_CONTRACTS = {
     MetricId.GPU_PROCESS: ("bytes", "owned_runtime_process", {"nvml_process", "amd_smi_vram"}),
     MetricId.GPU_DEVICE: ("bytes", "device_total", {"nvml_device", "amd_smi_device"}),
     MetricId.GPU_RESOURCE: ("bytes", "shared_resource_allocator", {"metal_in_process"}),
-    MetricId.RAM_RSS: ("bytes", "runtime_root_process", {"process_rss"}),
+    MetricId.RAM_RSS: ("bytes", "runtime_root_process", {"process_rss", "linux_proc_stat_rss"}),
     MetricId.PROMPT_RATE: ("tokens_per_second", "runtime_prompt_phase", {"llama_cpp_native_v080"}),
     MetricId.GENERATION_RATE: (
         "tokens_per_second",
@@ -121,6 +130,15 @@ class NativeCounters(ClosedModel):
     predicted_n: Count | None = None
     prompt_ms: Number | None = None
     predicted_ms: Number | None = None
+    decode_steps: Count | None = None
+
+    @model_validator(mode="after")
+    def decode_count(self):
+        if self.decode_steps is not None and (
+            self.predicted_n is None or self.decode_steps != max(self.predicted_n - 1, 0)
+        ):
+            raise ValueError("decode steps do not match the pinned generation counter")
+        return self
 
 
 class MetricObservation(ClosedModel):
@@ -147,6 +165,7 @@ class MetricObservation(ClosedModel):
         "amd_smi_device",
         "metal_in_process",
         "process_rss",
+        "linux_proc_stat_rss",
         "llama_cpp_native_v080",
         "monotonic_token_event",
         "monotonic_readiness",
@@ -159,7 +178,14 @@ class MetricObservation(ClosedModel):
     clock: ClockMetadata | None = None
     counters: NativeCounters | None = None
     quality_flags: tuple[
-        Literal["sampled_maximum", "incomplete_window", "shared_memory_overlap"], ...
+        Literal[
+            "sampled_maximum",
+            "incomplete_window",
+            "shared_memory_overlap",
+            "coverage_gap",
+            "incomplete_scope",
+        ],
+        ...,
     ] = ()
 
     @model_validator(mode="after")
@@ -227,12 +253,43 @@ def unavailable(metric: MetricId, reason: Reason = "provider_unavailable") -> Me
     )
 
 
+class RuntimeObservation(ClosedModel):
+    name: Literal["llama_cpp"] = "llama_cpp"
+    reference_commit: Literal["8642541b255bfb5dc39cd351a178be09013a55d6"]
+    reported_commit_prefix_length: Annotated[int, Field(strict=True, ge=7, le=40)]
+    adapter: Literal["cpu_linux_v080"] = "cpu_linux_v080"
+    version_verification: Literal["self_reported_prefix_match"] = "self_reported_prefix_match"
+    effective_context_tokens: PositiveCount
+    effective_slots: PositiveCount = 1
+    effective_output_limit: PositiveCount | None = None
+    effective_seed: Count | None = None
+    effective_temperature: Number | None = None
+    effective_ignore_eos: Annotated[bool, Field(strict=True)] | None = None
+    effective_speculation: Literal["disabled", "unknown"] = "unknown"
+    # Stock /props does not expose actual batch, microbatch, device or KV placement.
+    effective_batch_tokens: None = None
+    effective_microbatch_tokens: None = None
+    effective_gpu_layers: None = None
+    settings_verification: Literal["partial"] = "partial"
+    requested_cpu_threads: Literal[1] = 1
+    requested_cpu_batch_threads: Literal[1] = 1
+    effective_cpu_threads: None = None
+    requested_gpu_layers: Literal[0] = 0
+    requested_kv_placement: Literal["cpu"] = "cpu"
+    requested_kv_precision: Literal["f16"] = "f16"
+    requested_warmup: Literal["disabled"] = "disabled"
+    requested_fit_adjustment: Literal["disabled"] = "disabled"
+
+
 class TrialReport(ClosedModel):
     index: Annotated[int, Field(strict=True, ge=1, le=3)]
     outcome: Literal["completed", "failed", "cancelled", "timed_out"]
     reason: Reason | None = None
     observations: Annotated[tuple[MetricObservation, ...], Field(max_length=len(MetricId))] = ()
     effective_settings: RunSettings | None = None
+    runtime: RuntimeObservation | None = None
+    runtime_counters: NativeCounters | None = None
+    quality_flags: tuple[Literal["partial_effective_settings", "cold_cache_unknown"], ...] = ()
 
     @model_validator(mode="after")
     def validate_trial(self):
@@ -260,20 +317,22 @@ class TrialReport(ClosedModel):
 
 
 class LocalReport(ClosedModel):
-    schema_version: Literal[SCHEMA_VERSION] = SCHEMA_VERSION
-    agent_version: Literal[AGENT_VERSION] = AGENT_VERSION
+    schema_version: Literal["0.2.0-m1", "0.2.0-m2"] = SCHEMA_VERSION
+    agent_version: Literal["0.2.0a1", "0.2.0a2"] = AGENT_VERSION
     record_kind: Literal["benchmark_local_report"] = "benchmark_local_report"
-    protocol_id: Literal["llama_cpp_text_fresh_v1"] = "llama_cpp_text_fresh_v1"
+    protocol_id: Literal["llama_cpp_text_fresh_v1", "llama_cpp_local_cpu_v1"] = (
+        "llama_cpp_text_fresh_v1"
+    )
     run_id: UUID = Field(..., description="Fresh random UUID4, never device-derived")
     outcome: Literal["not_run", "completed", "failed", "cancelled", "timed_out"]
     reason: Reason | None = None
     requested_settings: RunSettings
     hardware: HardwareSummary = Field(default_factory=HardwareSummary)
-    model_identity: Literal["withheld_m1"] = "withheld_m1"
+    model_identity: Literal["withheld_m1", "withheld_local"] = "withheld_m1"
     verification: Literal["unverified"] = "unverified"
     reproducibility: Literal["redacted_partial"] = "redacted_partial"
-    comparison_eligibility: Literal["ineligible_m1"] = "ineligible_m1"
-    upload_status: Literal["disabled_m1"] = "disabled_m1"
+    comparison_eligibility: Literal["ineligible_m1", "ineligible_local_only"] = "ineligible_m1"
+    upload_status: Literal["disabled_m1", "disabled_m2"] = "disabled_m1"
     evidence: Literal["none", "measured"] = "none"
     test_only: Annotated[bool, Field(strict=True)] = False
     trials: Annotated[tuple[TrialReport, ...], Field(max_length=3)] = ()
@@ -281,6 +340,13 @@ class LocalReport(ClosedModel):
 
     @model_validator(mode="after")
     def validate_report(self):
+        if self.protocol_id == "llama_cpp_local_cpu_v1" and (
+            self.model_identity != "withheld_local"
+            or self.comparison_eligibility != "ineligible_local_only"
+            or self.upload_status != "disabled_m2"
+            or (self.outcome == "completed" and self.requested_settings.backend != "cpu")
+        ):
+            raise ValueError("local CPU reports require withheld identity and disabled uploads")
         if self.run_id.version != 4:
             raise ValueError("report ID must be a random UUID4")
         if [t.index for t in self.trials] != list(range(1, len(self.trials) + 1)):

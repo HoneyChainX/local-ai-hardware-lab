@@ -1,6 +1,6 @@
 # Community Benchmark Agent v0.2 — implementation roadmap and acceptance criteria
 
-Status: **M1 offline core implemented for review** after the merged release-preparation design. See the [M1 implementation guide](BENCHMARK_AGENT_M1.md) for delivered boundaries and tests. No measurement adapter, hardware qualification, uploader, ingestion service, or benchmark dataset is implemented. The [architecture and privacy contract](BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) is normative for the work below. Public fixture/catalog licensing remains a prerequisite before M2 execution; M1 includes no such assets and does not assert final M0 public-schema approval.
+Status: **M1 merged; M2 CPU adapter implementation and automated coverage delivered for review, empirical qualification pending.** See the [M2 guide](BENCHMARK_AGENT_M2.md) and [verification](BENCHMARK_AGENT_M2_VERIFICATION.md). No approved real executable/model was supplied or downloaded. A distinct local-only profile permits explicit user-provided artifacts and a newly authored Apache-2.0 workload; public model-catalog/fixture matching remains a gate before community eligibility. M2's real-run completion evidence below is still outstanding. No GPU provider, uploader, ingestion service, or benchmark dataset is delivered. The [architecture/privacy contract](BENCHMARK_AGENT_V0.2_ARCHITECTURE.md) remains normative; the [M1 guide](BENCHMARK_AGENT_M1.md) records the historical offline foundation.
 
 ## Milestones and dependencies
 
@@ -24,7 +24,7 @@ Implement M1–M4 as local-only work first. Do not enable M5 merely because a tr
 - Future `services/benchmark-ingest`: isolated authenticated service and migrations for benchmark observations, trials, quarantine, and validation events. Do not extend the current unauthenticated local simulation service into public ingestion by default.
 - Future web observation view: render instrumented observations with method/scope/quality/verification labels. Preserve the estimator UI's experimental-only validation and tests.
 
-The merged design-only PR added no migrations, APIs, SDK dependencies, model files, agent stubs returning invented metrics, or benchmark records. M1 now adds only the standalone offline core/local schema and tests; M2 and later gates remain unimplemented. Do not add invented metrics or benchmark records in any milestone.
+The merged design-only PR added no runtime code/data. M1 added the standalone offline core; M2 now implements a real CPU adapter with controlled, test-only wire fixtures and no automatically acquired binaries/models. M3–M7 remain unavailable. M2 cannot be marked empirically qualified until a later explicitly approved real run satisfies its completion evidence. Do not add invented benchmark records in any milestone.
 
 ## Acceptance matrix
 

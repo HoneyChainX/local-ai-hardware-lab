@@ -49,10 +49,14 @@ class RunController:
         *,
         clock: Callable[[], int] = time.perf_counter_ns,
         test_only: bool = False,
+        local_cpu_profile: bool = False,
     ):
         self._adapter = adapter if adapter is not None else UnavailableAdapter()
         self._providers = tuple(providers)
         self._clock = clock
+        self._local_cpu_profile = local_cpu_profile or getattr(
+            self._adapter, "local_cpu_profile", False
+        )
         self._test_only = (
             test_only
             or clock is not time.perf_counter_ns
@@ -127,6 +131,9 @@ class RunController:
         for index in range(1, spec.settings.trials + 1):
             observations = []
             effective = None
+            runtime = None
+            runtime_counters = None
+            trial_flags = ()
             outcome, reason = "completed", None
             started = []
             failed_providers = set()
@@ -152,18 +159,25 @@ class RunController:
             try:
                 session.checkpoint()
                 capture = self._adapter.run_trial(spec, session, on_started)
-                if not notified or not isinstance(capture, TrialCapture):
+                if not isinstance(capture, TrialCapture) or (
+                    not notified and capture.outcome == "completed"
+                ):
                     raise ValueError("invalid_capture")
-                if capture.outcome not in {"completed", "failed"}:
+                if capture.outcome not in {"completed", "failed", "cancelled", "timed_out"}:
                     raise ValueError("invalid_outcome")
                 if capture.reason is not None:
                     TypeAdapter(Reason).validate_python(capture.reason)
                 if (capture.outcome == "completed") != (capture.reason is None):
                     raise ValueError("invalid_failure_reason")
-                if capture.reason in {"cancelled", "deadline_exceeded"}:
-                    raise ValueError("stop_reasons_must_use_control")
+                if capture.reason in {"cancelled", "deadline_exceeded"} and capture.outcome not in {
+                    "cancelled",
+                    "timed_out",
+                }:
+                    raise ValueError("stop_reasons_require_stop_outcomes")
                 observations.extend(self._observations(capture.observations, self._adapter.metrics))
                 effective = capture.effective_settings
+                runtime, trial_flags = capture.runtime, capture.quality_flags
+                runtime_counters = capture.runtime_counters
                 outcome, reason = capture.outcome, capture.reason
                 session.checkpoint()
             except Stopped as exc:
@@ -175,7 +189,16 @@ class RunController:
                 # Cleanup has its own uncancelled budget. A prior cancellation must
                 # never suppress release of an owned process or provider handle.
                 cleanup = Control(
-                    Event(), self._clock() + int(spec.limits.shutdown_seconds * 1e9), self._clock
+                    Event(),
+                    self._clock()
+                    + int(
+                        (
+                            spec.limits.shutdown_seconds
+                            + (spec.limits.reap_seconds if self._local_cpu_profile else 0)
+                        )
+                        * 1e9
+                    ),
+                    self._clock,
                 )
                 for provider_index, provider in enumerate(started):
                     try:
@@ -221,6 +244,9 @@ class RunController:
                     reason=reason,
                     observations=tuple(observations),
                     effective_settings=effective,
+                    runtime=runtime,
+                    runtime_counters=runtime_counters,
+                    quality_flags=trial_flags,
                 )
             except ValueError:
                 trial = TrialReport(index=index, outcome="failed", reason="invalid_observation")
@@ -231,6 +257,16 @@ class RunController:
             m.source == "observed" and m.value is not None for t in trials for m in t.observations
         )
         last = trials[-1]
+        profile = (
+            {}
+            if not self._local_cpu_profile
+            else {
+                "protocol_id": "llama_cpp_local_cpu_v1",
+                "model_identity": "withheld_local",
+                "comparison_eligibility": "ineligible_local_only",
+                "upload_status": "disabled_m2",
+            }
+        )
         return LocalReport(
             run_id=uuid4(),
             outcome=last.outcome,
@@ -240,6 +276,7 @@ class RunController:
             quality_flags=tuple(sorted(flags)),
             test_only=self._test_only,
             evidence="measured" if observed and not self._test_only else "none",
+            **profile,
         )
 
     def _observations(self, items, declared) -> tuple[MetricObservation, ...]:

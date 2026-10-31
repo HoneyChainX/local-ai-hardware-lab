@@ -1,6 +1,6 @@
 [project]
 name = "lahl-benchmark-schema"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Closed, privacy-minimized local benchmark report contract"
 requires-python = ">=3.12"
 license = "Apache-2.0"

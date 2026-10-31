@@ -1,6 +1,6 @@
-# Community Benchmark Agent — M1 offline core
+# Community Benchmark Agent — M1 offline core and M2 CPU adapter
 
-**Development version 0.2.0a1; no release published.** M1 implements the offline core from the [roadmap](../../docs/BENCHMARK_AGENT_V0.2_ROADMAP.md). It cannot yet measure a model. The llama.cpp adapter is M2; GPU providers and uploads are later milestones.
+**Development version 0.2.0a2; no release published.** M1 remains the default offline core. M2 adds a real pinned Linux CPU llama.cpp adapter, tested with deterministic protocol fixtures. **Real-runtime/device qualification is pending** because no approved executable/model was supplied; no measurements have been fabricated. GPU providers and uploads remain later milestones.
 
 From the repository root, install only the agent and its schema using the lockfile:
 
@@ -23,3 +23,13 @@ uv run --no-sync lahl-benchmark export report.json --output reviewed-copy.json
 Exports create a **new** owner-readable/writable file (0600 on supported POSIX filesystems); existing files and symlinks are refused. No raw diagnostic files or default report directory are created. `preview` displays all canonical JSON bytes, size, digest, unavailable fields, and local-only/unverified status. `upload` always fails locally without any DNS/socket attempt. There is no destination, credential configuration, upload queue, or transport dependency.
 
 See the [M1 implementation and privacy guide](../../docs/BENCHMARK_AGENT_M1.md) for the API, security boundaries, tests, and limitations. The repository and both new packages use the [Apache License 2.0](../../LICENSE). Third-party runtime/model licenses remain separate.
+
+To opt into M2, first read the [exact prerequisites, methods, security limits, and real-run qualification recipe](../../docs/BENCHMARK_AGENT_M2.md). Supply your own trusted **llama.cpp v0.8.0** executable and legally usable monolithic text GGUF; the agent downloads neither:
+
+```bash
+uv run --no-sync lahl-benchmark capabilities --adapter llama-cpp
+uv run --no-sync lahl-benchmark plan --adapter llama-cpp --executable /trusted/llama-server --model /licensed/model.gguf
+uv run --no-sync lahl-benchmark run --adapter llama-cpp --executable /trusted/llama-server --model /licensed/model.gguf --output local-report.json
+```
+
+M2 displays/requires fresh terminal consent, then uses three fresh CPU processes by default, one thread, fixed workload, hard startup/request/session deadlines, and owned-group cleanup. It reports actual native processing/decode rates, instrumented TTFT where available, sampled root RSS, startup-to-ready, observed settings, and explicit unavailable values. **Native model-load duration and unexposed effective batch/thread/offload fields remain null**; startup is not relabeled model-load time. No upload is enabled, and no public model identity or dataset is created. See the [M2 verification record](../../docs/BENCHMARK_AGENT_M2_VERIFICATION.md).

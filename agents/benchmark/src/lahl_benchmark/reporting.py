@@ -44,6 +44,58 @@ def sanitized_bytes(report: LocalReport) -> bytes:
         if checked.test_only:
             raise ReportError("test_report_not_exportable")
         data = checked.model_dump(mode="json")
+        if checked.schema_version == "0.2.0-m1":
+            # Preserve the frozen M1 wire contract on explicit legacy re-export.
+            # Do not label new runtime fields or methods as the old closed schema.
+            if (
+                checked.agent_version != "0.2.0a1"
+                or checked.protocol_id != "llama_cpp_text_fresh_v1"
+                or checked.model_identity != "withheld_m1"
+                or checked.comparison_eligibility != "ineligible_m1"
+                or checked.upload_status != "disabled_m1"
+            ):
+                raise ReportError("invalid_legacy_report")
+            new_reasons = {
+                "unsupported_platform",
+                "unsupported_runtime",
+                "unsupported_backend",
+                "unsupported_profile",
+                "plan_changed",
+                "unsafe_environment",
+                "protocol_mismatch",
+                "runtime_exited",
+                "port_conflict",
+            }
+            if checked.reason in new_reasons:
+                raise ReportError("invalid_legacy_report")
+            for trial in data["trials"]:
+                if (
+                    trial["runtime"] is not None
+                    or trial["runtime_counters"] is not None
+                    or trial["quality_flags"]
+                    or trial["reason"] in new_reasons
+                ):
+                    raise ReportError("invalid_legacy_report")
+                for name in ("runtime", "runtime_counters", "quality_flags"):
+                    trial.pop(name)
+                for observation in trial["observations"]:
+                    if (
+                        observation["method"] == "linux_proc_stat_rss"
+                        or observation["reason"] in new_reasons
+                        or set(observation["quality_flags"]) & {"coverage_gap", "incomplete_scope"}
+                    ):
+                        raise ReportError("invalid_legacy_report")
+                    counters = observation["counters"]
+                    if counters is not None:
+                        if (
+                            counters.pop("decode_steps") is not None
+                            or counters["cache_n"] is None
+                            or any(
+                                counters[key] is None or counters[key] <= 0
+                                for key in ("prompt_n", "predicted_n", "prompt_ms", "predicted_ms")
+                            )
+                        ):
+                            raise ReportError("invalid_legacy_report")
         _scan(data)
         body = json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         if len(body) > MAX_REPORT_BYTES:
@@ -100,11 +152,26 @@ def read_report(path: str | Path) -> LocalReport:
 
 def preview(report: LocalReport) -> str:
     body = sanitized_bytes(report)
+    details = ""
+    if report.protocol_id == "llama_cpp_local_cpu_v1":
+        from .summary import summaries
+
+        details = (
+            "Within-run descriptive summaries; partial/failed trials excluded; no accuracy claim.\n"
+        )
+        for row in summaries(report):
+            details += (
+                f"{row.metric} [{row.method}, {row.scope}, {row.phase}]: "
+                f"valid={row.valid_count}, attempted={row.attempted_trials}, "
+                f"requested={row.requested_trials}; "
+                f"min/median/max={row.minimum}/{row.median}/{row.maximum} {row.unit}\n"
+            )
     return (
         "Local report; unverified, redacted_partial. "
         "Schema validation is not acquisition attestation.\n"
-        "Upload: disabled (M1); destination: none; visibility: local only.\n"
-        f"Canonical UTF-8 JSON: {len(body)} bytes; SHA-256: {hashlib.sha256(body).hexdigest()}\n"
+        "Upload: disabled; destination: none; visibility: local only.\n"
+        + details
+        + f"Canonical UTF-8 JSON: {len(body)} bytes; SHA-256: {hashlib.sha256(body).hexdigest()}\n"
         + body.decode()
     )
 

@@ -23,7 +23,7 @@ lahl-benchmark-agent = { workspace = true }
 lahl-benchmark-schema = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "agents/benchmark/tests", "packages/benchmark_schema/tests"]
+testpaths = ["tests", "agents/benchmark/tests", "agents/benchmark/integration_tests", "packages/benchmark_schema/tests"]
 addopts = "-ra"
 
 [tool.ruff]

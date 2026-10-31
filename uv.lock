@@ -266,7 +266,7 @@ requires-dist = [
 
 [[package]]
 name = "lahl-benchmark-agent"
-version = "0.2.0a1"
+version = "0.2.0a2"
 source = { editable = "agents/benchmark" }
 dependencies = [
     { name = "lahl-benchmark-schema" },
@@ -289,7 +289,7 @@ dev = [
 
 [[package]]
 name = "lahl-benchmark-schema"
-version = "0.2.0a1"
+version = "0.2.0a2"
 source = { editable = "packages/benchmark_schema" }
 dependencies = [
     { name = "pydantic" },
