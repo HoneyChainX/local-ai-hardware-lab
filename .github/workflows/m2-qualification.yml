@@ -1,0 +1,59 @@
+name: M2 empirical qualification (manual only)
+run-name: M2 qualification / authorization ${{ inputs.authorization_run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      authorization_run_id:
+        description: Successful, unused Authorize one M2 qualification run ID (expires in one hour)
+        required: true
+        type: string
+      confirmation:
+        description: Type EXECUTE_APPROVED_ONE_M2_RUN; no reports/data/logs will be retained
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  # Global serialization plus server run history provides one-use grant consumption.
+  group: m2-qualification-execution
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'HoneyChainX/local-ai-hardware-lab' && github.ref == 'refs/heads/main' && vars.M2_QUALIFICATION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify separate maintainer authorization before acquisition or build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.qualification verify
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: '0.12.23'
+          enable-cache: false
+      - name: Create bounded 3 GiB scratch filesystem
+        run: python3 -m tools.qualification workspace
+      - name: Install frozen agent dependencies separately from artifact acquisition
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/lahl-m2-qualification/data/venv"
+          export TMPDIR="$RUNNER_TEMP/lahl-m2-qualification/data/tmp"
+          uv sync --frozen --package lahl-benchmark-agent --no-dev --no-editable --no-cache --no-managed-python --python /usr/bin/python3 >/dev/null 2>&1
+      - name: Acquire and verify exact public model, license, revision, SHA-256 and source pin
+        run: python3 -m tools.qualification acquire
+      - name: Build pinned upstream llama-server (network disabled, 2 jobs, 4 GiB RAM)
+        run: python3 -m tools.qualification build
+      - name: Revalidate one-use approval and run network-isolated bounded M2 checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m tools.qualification execute
+      - name: Stop all qualification scopes and delete local data (no artifacts, caches or reports)
+        if: always()
+        run: python3 -m tools.qualification cleanup

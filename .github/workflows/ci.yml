@@ -8,6 +8,15 @@ permissions:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
 jobs:
+  qualification-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Synthetic sandbox security smoke (no model, runtime, downloads or benchmark)
+        run: python3 -m tools.qualification.sandbox_smoke
   python:
     runs-on: ubuntu-latest
     services:
