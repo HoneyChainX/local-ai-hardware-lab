@@ -37,7 +37,7 @@ class Github:
         self._root = "/repos/" + plan()["repository"]
 
     def get(self, suffix, *, redirect=False):
-        require(suffix.startswith("/") and ".." not in suffix)
+        require((suffix == "" or suffix.startswith("/")) and ".." not in suffix)
         return read_url(
             "https://api.github.com" + self._root + suffix,
             headers={
@@ -50,6 +50,11 @@ class Github:
 
     def json(self, suffix):
         return json.loads(self.get(suffix))
+
+    def verify_private_repository(self):
+        data = self.json("")
+        require(data.get("id") == plan()["repository_id"])
+        require(data.get("private") is True and data.get("visibility") == "private")
 
     def verify_maintainer(self, actor):
         require(actor in plan()["maintainers"])

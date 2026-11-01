@@ -20,6 +20,15 @@ on:
         required: true
         default: false
         type: boolean
+      retain_summary:
+        description: Separately approve a one-day private sanitized measurement artifact (no publication)
+        required: true
+        default: false
+        type: boolean
+      summary_approval:
+        description: Only if retaining, type RETAIN_ONE_DAY_PRIVATE_SANITIZED_SUMMARY; otherwise leave blank
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read

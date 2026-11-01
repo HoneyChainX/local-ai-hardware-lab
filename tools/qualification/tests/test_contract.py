@@ -40,7 +40,7 @@ def test_manual_workflows_are_not_ci_benchmark_triggers_and_have_read_only_permi
                 assert "${{ inputs." not in step.get("run", "")
 
 
-def test_authorization_never_executes_and_execution_never_uploads_data():
+def test_authorization_never_executes_and_only_approved_private_summary_can_transfer():
     auth = workflow("m2-qualification-authorize.yml")
     inputs = auth["on"]["workflow_dispatch"]["inputs"]
     assert inputs["acknowledge_billing"]["default"] == "false"
@@ -56,7 +56,20 @@ def test_authorization_never_executes_and_execution_never_uploads_data():
     assert uploads[0]["with"]["retention-days"] == "1"
     execution = workflow("m2-qualification.yml")
     steps = execution["jobs"]["qualify"]["steps"]
-    assert not any("upload-artifact" in step.get("uses", "") for step in steps)
+    uploads = [s for s in steps if "upload-artifact" in s.get("uses", "")]
+    assert len(uploads) == 1
+    upload = uploads[0]
+    assert upload["if"] == (
+        "steps.execute.outputs.evidence_ready == 'true' && inputs.retain_summary == true "
+        "&& github.event.repository.private == true"
+    )
+    assert upload["with"]["path"] == (
+        "${{ runner.temp }}/m2-private-evidence/sanitized-summary.json"
+    )
+    assert upload["with"]["retention-days"] == "1"
+    assert upload["with"]["if-no-files-found"] == "error"
+    for data in (auth, execution):
+        assert data["on"]["workflow_dispatch"]["inputs"]["retain_summary"]["default"] == "false"
     assert not any("workflow_dispatch" in step.get("run", "") for step in steps)
     assert steps[-1]["if"] == "always()" and steps[-1]["run"].endswith(" cleanup")
     assert int(execution["jobs"]["qualify"]["timeout-minutes"]) == 30

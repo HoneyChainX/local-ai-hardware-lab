@@ -2,6 +2,7 @@
 
 import os
 import socket
+import subprocess
 import sys
 from pathlib import Path
 
@@ -22,6 +23,40 @@ def probe(root):
         pass
     else:
         require(False)
+    # Synthetic handoff only: exercise the SAME bounded reader against regular,
+    # symlink, hardlink, FIFO, over-size and wrong-permission worker files. No
+    # schema/agent imports or realistic performance values enter this CI probe.
+    sample = root / "data/work/sanitized-summary.json"
+    sample.write_bytes(b"TEST_ONLY_HANDOFF_NOT_BENCHMARK_EVIDENCE")
+    sample.chmod(0o600)
+
+    def read(path):
+        return subprocess.run(
+            [sys.executable, "-I", "-c", resources.SUMMARY_READER, str(path)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            timeout=5,
+            check=False,
+        )
+
+    require(read(sample).returncode == 0)
+    link = sample.with_name("symlink")
+    link.symlink_to(sample)
+    require(read(link).returncode != 0)
+    link.unlink()
+    os.link(sample, link)
+    require(read(sample).returncode != 0)
+    link.unlink()
+    os.mkfifo(link, mode=0o600)
+    require(read(link).returncode != 0)
+    link.unlink()
+    sample.chmod(0o644)
+    require(read(sample).returncode != 0)
+    sample.chmod(0o600)
+    sample.write_bytes(b"X" * 65537)
+    require(read(sample).returncode != 0)
+    sample.write_bytes(b"TEST_ONLY_HANDOFF_NOT_BENCHMARK_EVIDENCE")
     (root / "data/work/smoke-status").write_bytes(b"sandbox_checks_passed\n")
 
 
@@ -42,6 +77,7 @@ def main():
             timeout=45,
         )
         resources.verify_status(root / "data/work/smoke-status", b"sandbox_checks_passed\n")
+        require(resources.read_worker_summary(root) == b"TEST_ONLY_HANDOFF_NOT_BENCHMARK_EVIDENCE")
         print("synthetic_sandbox_checks_passed_no_benchmark")
     finally:
         resources.cleanup(os.environ)

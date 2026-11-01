@@ -1,0 +1,1043 @@
+{
+  "$defs": {
+    "ClockMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "resolution_ms": {
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "title": "Resolution Ms",
+          "type": "number"
+        },
+        "readiness_poll_interval_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Readiness Poll Interval Ms"
+        }
+      },
+      "required": [
+        "resolution_ms"
+      ],
+      "title": "ClockMetadata",
+      "type": "object"
+    },
+    "MetricId": {
+      "enum": [
+        "gpu_process_used_bytes",
+        "gpu_device_used_bytes",
+        "gpu_resource_allocated_bytes",
+        "ram_process_rss_bytes",
+        "prompt_tokens_per_second",
+        "generation_tokens_per_second",
+        "ttft_client_ms",
+        "startup_to_ready_ms",
+        "native_model_load_ms"
+      ],
+      "title": "MetricId",
+      "type": "string"
+    },
+    "MetricObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "$ref": "#/$defs/MetricId"
+        },
+        "status": {
+          "enum": [
+            "valid",
+            "unavailable",
+            "not_applicable",
+            "invalid",
+            "incomplete"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "unit": {
+          "enum": [
+            "bytes",
+            "ms",
+            "tokens_per_second"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "owned_runtime_process",
+            "device_total",
+            "shared_resource_allocator",
+            "runtime_root_process",
+            "runtime_prompt_phase",
+            "runtime_decode_steps",
+            "client_loopback",
+            "process_startup_and_model_init",
+            "native_model_load"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "method": {
+          "default": "unavailable",
+          "enum": [
+            "unavailable",
+            "nvml_process",
+            "amd_smi_vram",
+            "nvml_device",
+            "amd_smi_device",
+            "metal_in_process",
+            "process_rss",
+            "linux_proc_stat_rss",
+            "llama_cpp_native_v080",
+            "monotonic_token_event",
+            "monotonic_readiness",
+            "runtime_model_load"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "source": {
+          "default": "none",
+          "enum": [
+            "none",
+            "observed",
+            "test_double"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "adapter_not_implemented",
+                "provider_unavailable",
+                "permission_denied",
+                "not_applicable",
+                "cancelled",
+                "deadline_exceeded",
+                "runtime_failed",
+                "provider_failed",
+                "invalid_observation",
+                "no_observations",
+                "counter_unavailable",
+                "clock_resolution",
+                "coverage_gap",
+                "unsupported_platform",
+                "unsupported_runtime",
+                "unsupported_backend",
+                "unsupported_profile",
+                "plan_changed",
+                "unsafe_environment",
+                "protocol_mismatch",
+                "runtime_exited",
+                "port_conflict"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "phase": {
+          "default": "whole_trial",
+          "enum": [
+            "startup",
+            "prompt",
+            "generation",
+            "whole_trial"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "sampling": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sampling"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "clock": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClockMetadata"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "counters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NativeCounters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_flags": {
+          "default": [],
+          "items": {
+            "enum": [
+              "sampled_maximum",
+              "incomplete_window",
+              "shared_memory_overlap",
+              "coverage_gap",
+              "incomplete_scope"
+            ],
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "metric",
+        "status",
+        "unit",
+        "scope"
+      ],
+      "title": "MetricObservation",
+      "type": "object"
+    },
+    "NativeCounters": {
+      "additionalProperties": false,
+      "description": "Pinned v0.8.0 counters, not requested or inferred token counts.",
+      "properties": {
+        "prompt_n": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt N"
+        },
+        "cache_n": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cache N"
+        },
+        "predicted_n": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predicted N"
+        },
+        "prompt_ms": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Ms"
+        },
+        "predicted_ms": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predicted Ms"
+        },
+        "decode_steps": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decode Steps"
+        }
+      },
+      "title": "NativeCounters",
+      "type": "object"
+    },
+    "NumericVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "major": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Major",
+          "type": "integer"
+        },
+        "minor": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Minor",
+          "type": "integer"
+        },
+        "patch": {
+          "maximum": 65535,
+          "minimum": 0,
+          "title": "Patch",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "title": "NumericVersion",
+      "type": "object"
+    },
+    "QualificationEnvironment": {
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "const": "github_hosted_ubuntu_24_04_x64",
+          "default": "github_hosted_ubuntu_24_04_x64",
+          "title": "Platform",
+          "type": "string"
+        },
+        "os": {
+          "const": "ubuntu_24_04",
+          "default": "ubuntu_24_04",
+          "title": "Os",
+          "type": "string"
+        },
+        "architecture": {
+          "const": "x86_64",
+          "default": "x86_64",
+          "title": "Architecture",
+          "type": "string"
+        },
+        "kernel": {
+          "$ref": "#/$defs/NumericVersion"
+        },
+        "python": {
+          "$ref": "#/$defs/NumericVersion"
+        },
+        "affinity_logical_cpus": {
+          "maximum": 1024,
+          "minimum": 1,
+          "title": "Affinity Logical Cpus",
+          "type": "integer"
+        },
+        "page_bytes": {
+          "maximum": 65536,
+          "minimum": 4096,
+          "title": "Page Bytes",
+          "type": "integer"
+        },
+        "monotonic_resolution_ms": {
+          "exclusiveMaximum": 1,
+          "exclusiveMinimum": 0,
+          "title": "Monotonic Resolution Ms",
+          "type": "number"
+        },
+        "memory_limit_bytes": {
+          "const": 3221225472,
+          "default": 3221225472,
+          "title": "Memory Limit Bytes",
+          "type": "integer"
+        },
+        "swap_limit_bytes": {
+          "const": 0,
+          "default": 0,
+          "title": "Swap Limit Bytes",
+          "type": "integer"
+        },
+        "cpu_quota_us": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Cpu Quota Us",
+          "type": "integer"
+        },
+        "cpu_period_us": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Cpu Period Us",
+          "type": "integer"
+        },
+        "task_limit": {
+          "const": 128,
+          "default": 128,
+          "title": "Task Limit",
+          "type": "integer"
+        },
+        "network": {
+          "const": "loopback_only",
+          "default": "loopback_only",
+          "title": "Network",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kernel",
+        "python",
+        "affinity_logical_cpus",
+        "page_bytes",
+        "monotonic_resolution_ms",
+        "cpu_quota_us",
+        "cpu_period_us"
+      ],
+      "title": "QualificationEnvironment",
+      "type": "object"
+    },
+    "RunSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "default": "cpu",
+          "enum": [
+            "cpu",
+            "cuda",
+            "hip",
+            "vulkan",
+            "metal"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "context_tokens": {
+          "default": 4096,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Context Tokens",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "default": 512,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 128,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "batch_tokens": {
+          "default": 512,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Batch Tokens",
+          "type": "integer"
+        },
+        "microbatch_tokens": {
+          "default": 128,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Microbatch Tokens",
+          "type": "integer"
+        },
+        "slots": {
+          "default": 1,
+          "maximum": 1,
+          "minimum": 1,
+          "title": "Slots",
+          "type": "integer"
+        },
+        "trials": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Trials",
+          "type": "integer"
+        }
+      },
+      "title": "RunSettings",
+      "type": "object"
+    },
+    "RuntimeObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "llama_cpp",
+          "default": "llama_cpp",
+          "title": "Name",
+          "type": "string"
+        },
+        "reference_commit": {
+          "const": "8642541b255bfb5dc39cd351a178be09013a55d6",
+          "title": "Reference Commit",
+          "type": "string"
+        },
+        "reported_commit_prefix_length": {
+          "maximum": 40,
+          "minimum": 7,
+          "title": "Reported Commit Prefix Length",
+          "type": "integer"
+        },
+        "adapter": {
+          "const": "cpu_linux_v080",
+          "default": "cpu_linux_v080",
+          "title": "Adapter",
+          "type": "string"
+        },
+        "version_verification": {
+          "const": "self_reported_prefix_match",
+          "default": "self_reported_prefix_match",
+          "title": "Version Verification",
+          "type": "string"
+        },
+        "effective_context_tokens": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Effective Context Tokens",
+          "type": "integer"
+        },
+        "effective_slots": {
+          "default": 1,
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Effective Slots",
+          "type": "integer"
+        },
+        "effective_output_limit": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Output Limit"
+        },
+        "effective_seed": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Seed"
+        },
+        "effective_temperature": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Temperature"
+        },
+        "effective_ignore_eos": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Ignore Eos"
+        },
+        "effective_speculation": {
+          "default": "unknown",
+          "enum": [
+            "disabled",
+            "unknown"
+          ],
+          "title": "Effective Speculation",
+          "type": "string"
+        },
+        "effective_batch_tokens": {
+          "default": null,
+          "title": "Effective Batch Tokens",
+          "type": "null"
+        },
+        "effective_microbatch_tokens": {
+          "default": null,
+          "title": "Effective Microbatch Tokens",
+          "type": "null"
+        },
+        "effective_gpu_layers": {
+          "default": null,
+          "title": "Effective Gpu Layers",
+          "type": "null"
+        },
+        "settings_verification": {
+          "const": "partial",
+          "default": "partial",
+          "title": "Settings Verification",
+          "type": "string"
+        },
+        "requested_cpu_threads": {
+          "const": 1,
+          "default": 1,
+          "title": "Requested Cpu Threads",
+          "type": "integer"
+        },
+        "requested_cpu_batch_threads": {
+          "const": 1,
+          "default": 1,
+          "title": "Requested Cpu Batch Threads",
+          "type": "integer"
+        },
+        "effective_cpu_threads": {
+          "default": null,
+          "title": "Effective Cpu Threads",
+          "type": "null"
+        },
+        "requested_gpu_layers": {
+          "const": 0,
+          "default": 0,
+          "title": "Requested Gpu Layers",
+          "type": "integer"
+        },
+        "requested_kv_placement": {
+          "const": "cpu",
+          "default": "cpu",
+          "title": "Requested Kv Placement",
+          "type": "string"
+        },
+        "requested_kv_precision": {
+          "const": "f16",
+          "default": "f16",
+          "title": "Requested Kv Precision",
+          "type": "string"
+        },
+        "requested_warmup": {
+          "const": "disabled",
+          "default": "disabled",
+          "title": "Requested Warmup",
+          "type": "string"
+        },
+        "requested_fit_adjustment": {
+          "const": "disabled",
+          "default": "disabled",
+          "title": "Requested Fit Adjustment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_commit",
+        "reported_commit_prefix_length",
+        "effective_context_tokens"
+      ],
+      "title": "RuntimeObservation",
+      "type": "object"
+    },
+    "Sampling": {
+      "additionalProperties": false,
+      "properties": {
+        "samples": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "missing_samples": {
+          "default": 0,
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Missing Samples",
+          "type": "integer"
+        },
+        "requested_interval_ms": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Requested Interval Ms",
+          "type": "integer"
+        },
+        "maximum_gap_ms": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Maximum Gap Ms",
+          "type": "number"
+        },
+        "window_start_ms": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window Start Ms",
+          "type": "number"
+        },
+        "window_end_ms": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Window End Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "samples",
+        "requested_interval_ms",
+        "maximum_gap_ms",
+        "window_start_ms",
+        "window_end_ms"
+      ],
+      "title": "Sampling",
+      "type": "object"
+    },
+    "TrialReport": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "outcome": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled",
+            "timed_out"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "adapter_not_implemented",
+                "provider_unavailable",
+                "permission_denied",
+                "not_applicable",
+                "cancelled",
+                "deadline_exceeded",
+                "runtime_failed",
+                "provider_failed",
+                "invalid_observation",
+                "no_observations",
+                "counter_unavailable",
+                "clock_resolution",
+                "coverage_gap",
+                "unsupported_platform",
+                "unsupported_runtime",
+                "unsupported_backend",
+                "unsupported_profile",
+                "plan_changed",
+                "unsafe_environment",
+                "protocol_mismatch",
+                "runtime_exited",
+                "port_conflict"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "observations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MetricObservation"
+          },
+          "maxItems": 9,
+          "title": "Observations",
+          "type": "array"
+        },
+        "effective_settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RuntimeObservation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "runtime_counters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NativeCounters"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "quality_flags": {
+          "default": [],
+          "items": {
+            "enum": [
+              "partial_effective_settings",
+              "cold_cache_unknown"
+            ],
+            "type": "string"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "outcome"
+      ],
+      "title": "TrialReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2.1-qualification-v1",
+      "default": "0.2.1-qualification-v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "record_kind": {
+      "const": "private_qualification_summary",
+      "default": "private_qualification_summary",
+      "title": "Record Kind",
+      "type": "string"
+    },
+    "evidence_kind": {
+      "enum": [
+        "measured_observation",
+        "simulated_fixture",
+        "unverified_report"
+      ],
+      "title": "Evidence Kind",
+      "type": "string"
+    },
+    "verification": {
+      "const": "unverified",
+      "default": "unverified",
+      "title": "Verification",
+      "type": "string"
+    },
+    "comparison_eligibility": {
+      "const": "ineligible_qualification_only",
+      "default": "ineligible_qualification_only",
+      "title": "Comparison Eligibility",
+      "type": "string"
+    },
+    "publication": {
+      "const": "not_approved",
+      "default": "not_approved",
+      "title": "Publication",
+      "type": "string"
+    },
+    "agent_uploads": {
+      "const": "disabled",
+      "default": "disabled",
+      "title": "Agent Uploads",
+      "type": "string"
+    },
+    "retention": {
+      "const": "private_actions_artifact_one_day",
+      "default": "private_actions_artifact_one_day",
+      "title": "Retention",
+      "type": "string"
+    },
+    "agent_version": {
+      "const": "0.2.0a2",
+      "default": "0.2.0a2",
+      "title": "Agent Version",
+      "type": "string"
+    },
+    "source_schema_version": {
+      "const": "0.2.0-m2",
+      "default": "0.2.0-m2",
+      "title": "Source Schema Version",
+      "type": "string"
+    },
+    "protocol_id": {
+      "const": "llama_cpp_local_cpu_v1",
+      "default": "llama_cpp_local_cpu_v1",
+      "title": "Protocol Id",
+      "type": "string"
+    },
+    "source_commit": {
+      "maxLength": 40,
+      "minLength": 40,
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Source Commit",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "maxLength": 64,
+      "minLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "public_model": {
+      "const": "official_qwen2_5_0_5b_instruct_q4_k_m",
+      "default": "official_qwen2_5_0_5b_instruct_q4_k_m",
+      "title": "Public Model",
+      "type": "string"
+    },
+    "model_revision": {
+      "const": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "default": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "title": "Model Revision",
+      "type": "string"
+    },
+    "model_sha256": {
+      "const": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "default": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "title": "Model Sha256",
+      "type": "string"
+    },
+    "model_license": {
+      "const": "Apache-2.0",
+      "default": "Apache-2.0",
+      "title": "Model License",
+      "type": "string"
+    },
+    "requested_settings": {
+      "$ref": "#/$defs/RunSettings"
+    },
+    "environment": {
+      "$ref": "#/$defs/QualificationEnvironment"
+    },
+    "trials": {
+      "items": {
+        "$ref": "#/$defs/TrialReport"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "title": "Trials",
+      "type": "array"
+    },
+    "uncertainty_flags": {
+      "items": {
+        "enum": [
+          "shared_virtual_cpu_variability",
+          "hardware_model_withheld",
+          "runner_image_and_toolchain_unpinned",
+          "cold_cache_unknown",
+          "partial_effective_settings",
+          "rss_sampled_root_only_not_peak_or_system_ram",
+          "ttft_includes_transport_and_buffering",
+          "startup_includes_initialization_and_polling",
+          "native_model_load_unavailable",
+          "runtime_version_self_reported",
+          "three_trials_no_confidence_interval",
+          "instrument_accuracy_unverified"
+        ],
+        "type": "string"
+      },
+      "title": "Uncertainty Flags",
+      "type": "array"
+    },
+    "cleanup": {
+      "const": "owned_processes_not_running",
+      "default": "owned_processes_not_running",
+      "title": "Cleanup",
+      "type": "string"
+    }
+  },
+  "required": [
+    "evidence_kind",
+    "source_commit",
+    "plan_sha256",
+    "requested_settings",
+    "environment",
+    "trials",
+    "uncertainty_flags"
+  ],
+  "title": "QualificationSummary",
+  "type": "object"
+}

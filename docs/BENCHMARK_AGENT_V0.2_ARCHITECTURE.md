@@ -51,6 +51,8 @@ flowchart TD
 
 The UI may eventually start a local agent through an authenticated local bridge. Read-only page loads and existing `/simulate` or `/compare` calls must never start benchmarks. v0.2's first implementation is a CLI; browser integration follows the same approval contract.
 
+The separate [M2.1 Actions qualification UI](M2_1_PRIVATE_EVIDENCE.md) adds an explicit, default-off retention authorization for a fixed schema/destination before values exist. It can retain one sanitized summary privately for one day after verified maintainer approvals and live visibility checks. This qualification-only tooling is outside the agent and the future M5 uploader; it grants no community eligibility, exact-byte upload capability, publication, ingestion or calibration permission. The local agent consent/upload contract and the future per-payload approval rules below remain unchanged.
+
 ## 3. Reference runtime and benchmark protocol
 
 The first adapter targets the reviewed llama.cpp **v0.8.0**, commit `8642541b255bfb5dc39cd351a178be09013a55d6`. Additional versions require their own parser fixtures and validation matrix; unknown versions are not silently interpreted using this adapter.

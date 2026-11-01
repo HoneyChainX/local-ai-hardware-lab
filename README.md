@@ -12,7 +12,7 @@ Community Benchmark Agent v0.2 now includes the **M2 local CPU llama.cpp adapter
 
 ## Run locally
 
-For maintainers without local Linux hardware, an [opt-in GitHub Actions qualification path](docs/M2_ACTIONS_QUALIFICATION.md) is prepared. It is disabled by default, requires two explicit maintainer actions, pins the official model/source, bounds resources, and retains no benchmark data. No real qualification run has been dispatched.
+For maintainers without local Linux hardware, an [opt-in GitHub Actions qualification path](docs/M2_ACTIONS_QUALIFICATION.md) is prepared. It is disabled by default, requires two explicit maintainer actions, pins the official model/source and bounds resources. Observations are discarded by default; [M2.1 private evidence](docs/M2_1_PRIVATE_EVIDENCE.md) adds a separately approved, one-day sanitized artifact in a private repository. Agent uploads and community submission remain disabled. No real qualification run has been dispatched.
 
 Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), Node.js 24, npm, and Docker Compose (or PostgreSQL 17). Dependencies are locked in `uv.lock` and `package-lock.json`.
 
