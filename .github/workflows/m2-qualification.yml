@@ -8,9 +8,14 @@ on:
         required: true
         type: string
       confirmation:
-        description: Type EXECUTE_APPROVED_ONE_M2_RUN; no reports/data/logs will be retained
+        description: Type EXECUTE_APPROVED_ONE_M2_RUN for the separately approved fixed plan
         required: true
         type: string
+      retain_summary:
+        description: Must match authorization; approve one-day PRIVATE sanitized summary retention
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -51,9 +56,20 @@ jobs:
       - name: Build pinned upstream llama-server (network disabled, 2 jobs, 4 GiB RAM)
         run: python3 -m tools.qualification build
       - name: Revalidate one-use approval and run network-isolated bounded M2 checks
+        id: execute
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -m tools.qualification execute
-      - name: Stop all qualification scopes and delete local data (no artifacts, caches or reports)
+        run: '"$RUNNER_TEMP/lahl-m2-qualification/data/venv/bin/python" -m tools.qualification execute'
+      - name: Retain only the explicitly approved sanitized private summary for one day
+        if: steps.execute.outputs.evidence_ready == 'true' && inputs.retain_summary == true && github.event.repository.private == true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: m2-private-sanitized-summary
+          path: ${{ runner.temp }}/m2-private-evidence/sanitized-summary.json
+          retention-days: 1
+          if-no-files-found: error
+          include-hidden-files: false
+          compression-level: 0
+      - name: Stop all qualification scopes and delete local data and staged evidence
         if: always()
         run: python3 -m tools.qualification cleanup

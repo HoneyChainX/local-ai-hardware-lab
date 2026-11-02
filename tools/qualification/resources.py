@@ -153,6 +153,43 @@ def verify_status(path, expected):
     require(result.returncode == 0 and result.stdout == expected)
 
 
+# A fixed bounded reader, not a shell or privileged parser. The worker UID cannot
+# make sudo follow symlinks, read a device/FIFO, or return more than 64 KiB + 1.
+SUMMARY_READER = """
+import os, stat, sys
+fd = os.open(sys.argv[1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+with os.fdopen(fd, 'rb') as handle:
+    info = os.fstat(handle.fileno())
+    assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o600
+    assert info.st_uid == 65534 and info.st_nlink == 1 and info.st_size <= 65536
+    body = handle.read(65537)
+    assert len(body) <= 65536
+    sys.stdout.buffer.write(body)
+"""
+
+
+def read_worker_summary(root):
+    result = subprocess.run(
+        [
+            "/usr/bin/sudo",
+            "-n",
+            "/usr/bin/python3",
+            "-I",
+            "-c",
+            SUMMARY_READER,
+            str(root / "data/work/sanitized-summary.json"),
+        ],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=5,
+        check=False,
+        env={"PATH": "/usr/bin:/bin", "LANG": "C"},
+    )
+    require(result.returncode == 0 and len(result.stdout) <= 65536)
+    return result.stdout
+
+
 def cleanup(environ):
     # Never inspect journal/stdout logs or export anything during teardown.
     for stage in ("acquire", "build", "run", "smoke"):

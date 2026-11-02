@@ -21,6 +21,9 @@ class API:
     def verify_maintainer(self, actor):
         assert actor == "HoneyChainX"
 
+    def verify_private_repository(self):
+        pass  # TEST-ONLY private-repository response, never a server assertion.
+
     def authorization_run(self, current, sha):
         assert current == "100" and sha == SHA
         return {"actor": {"login": "HoneyChainX"}}

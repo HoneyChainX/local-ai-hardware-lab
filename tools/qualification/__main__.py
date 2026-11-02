@@ -107,8 +107,13 @@ def main(argv=None):
             print("one_run_authorization_verified")
             return 0
         if operation == "cleanup":
-            resources.cleanup(os.environ)
-            grant_path().unlink(missing_ok=True)
+            try:
+                resources.cleanup(os.environ)
+            finally:
+                grant_path().unlink(missing_ok=True)
+                shutil.rmtree(
+                    Path(os.environ["RUNNER_TEMP"]) / "m2-private-evidence", ignore_errors=True
+                )
             return 0
         grant = local_grant()
         root = resources.scratch(os.environ)
@@ -152,7 +157,19 @@ def main(argv=None):
                 timeout=plan()["limits"]["run_seconds"] + 20,
             )
             resources.verify_status(root / "data/work/status", b"qualification_checks_passed\n")
-            print("qualification_checks_passed_observations_discarded")
+            if grant["retention_mode"] == "private_summary_v1":
+                from .evidence import stage_summary
+
+                stage_summary(
+                    os.environ,
+                    event(),
+                    Github(os.environ["GH_TOKEN"]),
+                    grant,
+                    resources.read_worker_summary(root),
+                )
+                print("qualification_checks_passed_private_summary_ready")
+            else:
+                print("qualification_checks_passed_observations_discarded")
             return 0
         require(False)
     except Exception:

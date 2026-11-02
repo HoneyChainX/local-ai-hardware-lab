@@ -2,6 +2,8 @@
 
 **Prepared for review; no empirical workflow has been dispatched.** This path is for maintainers without a local Linux machine. It does not run a model on pushes, pull requests, schedules, successful CI, or completion of another workflow. The normal M1/M2 CLI, its terminal consent, and its disabled uploader are unchanged.
 
+**M2.1 update:** observations are still discarded by default. A separate explicit scope can retain one sanitized private summary for one day. See the [evidence contract, consent, retention and limitations](M2_1_PRIVATE_EVIDENCE.md); no raw report/log or public publication is authorized.
+
 ## Authorization: two manual actions, one fixed run
 
 Interactive `RUN` consent cannot be represented safely by a GitHub-hosted job. This implementation does **not** pipe text into the CLI, create a pseudo-terminal, add `--yes`, or infer consent from environment variables. It provides a separate, narrowly scoped trusted qualification UI:
@@ -9,14 +11,16 @@ Interactive `RUN` consent cannot be represented safely by a GitHub-hosted job. T
 1. After reviewing and approving this PR, a maintainer may separately merge it and explicitly enable the repository Actions variable `M2_QUALIFICATION_ENABLED=true`. This preparation does neither. The absent/false variable leaves both manual jobs disabled.
 2. Review the exact current `main` source commit and [fixed plan](../tools/qualification/plan.json). Manually dispatch **Authorize one M2 qualification** on `main`, entering its full 40-character SHA, the canonical plan digest below, `APPROVE_ONE_M2_CPU_QUALIFICATION`, and an affirmative billing checkbox (default **false**).
 3. The authorization workflow checks GitHub's server-side run provenance, current main SHA, allowlisted actor ID, current admin/maintain repository role, first attempt, exact inputs, and repository identity. The initial allowlist is owner **HoneyChainX**; changing it requires a reviewed code change. Bots, forks, other branches, automatic events, debug mode, reruns, changed plans, and missing acknowledgments fail closed.
-4. It issues a **one-hour**, one-run authorization artifact containing only source/plan digests, approving GitHub identity, run ID, and validity times. It acquires/builds/runs no runtime or model. This tiny **authorization metadata** artifact has one-day retention; it contains no benchmark report, performance values, hardware metadata, prompts, paths, logs, or credentials.
+4. It issues a **one-hour**, one-run authorization artifact containing only source/plan digests, approving GitHub identity, run ID, validity times and the selected retention mode. It acquires/builds/runs no runtime or model. This tiny **authorization metadata** artifact has one-day retention; it contains no benchmark report, performance values, hardware metadata, prompts, paths, logs, or credentials.
 5. A second deliberate dispatch of **M2 empirical qualification (manual only)** requires that authorization run ID and `EXECUTE_APPROVED_ONE_M2_RUN`. There is no `workflow_run` chain or programmatic dispatch. Only an allowlisted maintainer can consume it.
 6. Execution checks the successful authorization workflow's immutable source/provenance, artifact SHA-256 and bounded JSON shape, current permissions/main, scope, expiry, and earlier consumer history. Workflow-wide concurrency serializes consumers. **Any earlier execution attempt with that authorization ID consumes it**, including failed/cancelled attempts; reruns are refused. A new attempt needs a new authorization. History beyond the bounded inspection window also fails closed.
+
+Both dispatches default `retain_summary=false`. To retain evidence instead, the authorizer must explicitly select true and type `RETAIN_ONE_DAY_PRIVATE_SANITIZED_SUMMARY`; the executor must explicitly select true again. Modes must match. Live private repository checks run before authorization, execution and staging. This optional private artifact is not public sharing, community submission or an agent upload grant. See the M2.1 guide before selecting it.
 
 Canonical plan SHA-256 (JSON sorted keys, compact UTF-8; not the pretty file's raw digest):
 
 ```text
-784dab9a3816fffc268c9a438baf4bb66b07749efe8c63192d4ec5873c4b4390
+32d4920143a9cf40e41eebd9d2aba3df66182ace5db0df1c8427dc012faf6e7c
 ```
 
 `python3 -m tools.qualification plan` computes it without downloading or executing anything. The plan binds the upstream source, model/license/revision/content hash, CPU build flags, agent/profile/workload, resource limits, disabled uploads, and retention. The source commit additionally binds the workflows and all implementation code. A new main commit invalidates an old grant, even if the plan has not changed.
@@ -47,7 +51,7 @@ The executor fetches only the pinned upstream Git commit, verifies HEAD and clea
 
 ## Runtime, storage, memory and billing limits
 
-Both manual workflows use **`ubuntu-24.04`**. They have read-only contents/Actions permissions and immutable action commit pins. They cannot dispatch another workflow or write the estimator database. There is one job per workflow, no matrix, no automatic retry and no benchmark cache/artifact upload.
+Both manual workflows use **`ubuntu-24.04`**. They have read-only contents/Actions permissions and immutable action commit pins. They cannot dispatch another workflow or write the estimator database. There is one job per workflow, no matrix, no automatic retry and no benchmark cache. Only the explicitly approved M2.1 scope can transfer a private sanitized artifact.
 
 | Boundary | Configured limit |
 | --- | --- |
@@ -67,13 +71,13 @@ This private repository's standard Linux runner usage draws from the account's i
 
 ## What a future approved run checks—and what it does not prove
 
-The worker validates Ubuntu 24.04/x86_64, CPU affinity availability, page size, monotonic clock resolution, actual cgroup memory/swap/CPU/task caps, and loopback-only networking **before** executing the runtime. Environment values remain in memory; hostnames, serials, hardware IDs, exact product strings, personal paths and environment dumps are not collected/exported.
+The worker validates Ubuntu 24.04/x86_64, CPU affinity availability, page size, monotonic clock resolution, actual cgroup memory/swap/CPU/task caps, and loopback-only networking **before** executing the runtime. Environment values remain in memory by default; optional M2.1 retention includes only its closed numeric/enum subset. Hostnames, serials, hardware IDs, exact product strings, personal paths and environment dumps are not collected/exported.
 
 For all three real trials it checks native processed/generated/cache/decode counters, observed settings, throughput methods, token-event TTFT, startup timing, root RSS sampling windows/gaps/flags, and normal owned-process cleanup. It requires explicit unknown native model-load timing and unobserved effective batch/offload fields; it does not relabel startup as weight-load time, device totals as process memory, or sampled maxima as true peaks. Fixture/test-only reports cannot pass the real-observation gate. Existing deterministic CI separately covers cancellation, hard deadlines and parent-death cleanup with controlled processes; the real workflow does not authorize extra negative benchmark runs beyond the fixed three-trial set.
 
-**No reports, counters, benchmark data, raw logs, environment snapshots, binaries or model files are published or retained as artifacts.** Reports and uncertainty metadata are checked in memory and discarded. The only execution output is a constant pass/fail marker; runtime/build output goes to the null device. No upload client, calibration write, database ingestion, public release, or repository visibility change is introduced. GitHub still retains its ordinary workflow/actor/audit metadata and infrastructure logs; that is separate from agent/report data and cannot be erased by this code.
+**No raw report/log, binary, model file or identifying environment dump is retained or published.** Discard-only mode checks observations/uncertainty in memory and discards them. Optional M2.1 scope retains a bounded, separately approved sanitized private summary for one day; it never publishes it. Console output remains constant status markers; runtime/build output goes to the null device. No agent upload client, calibration write, database ingestion, public release, or repository visibility change is introduced. GitHub still retains ordinary workflow/actor/audit metadata and infrastructure logs separately from measurement data.
 
-A successful run is an ephemeral **functional empirical smoke check**, not independent instrument-accuracy verification or reproducible quantitative evidence. Discarding observations prevents later numerical audit. Shared virtual CPUs, runner-image/compiler updates, quotas, sampling overhead/gaps, unknown cache/thermal state, partial effective settings, a single small Qwen model, and unavailable native model-load timing limit scientific conclusions. The build is source/model/recipe pinned, not a byte-identical hermetic toolchain. No accelerator, other model family, local purchasing prediction, or estimator accuracy is qualified by it. Any later retention/publication/calibration or expanded model/runtime scope needs separately reviewed authorization.
+A successful discard-only run is an ephemeral **functional empirical smoke check**; discarding observations prevents later numerical audit. Optional M2.1 summaries enable a limited private numerical audit, without independent instrument-accuracy verification. Shared virtual CPUs, runner-image/compiler updates, quotas, sampling overhead/gaps, unknown cache/thermal state, partial effective settings, a single small Qwen model, and unavailable native model-load timing limit scientific conclusions. The build is source/model/recipe pinned, not a byte-identical hermetic toolchain. No accelerator, other model family, local purchasing prediction, or estimator accuracy is qualified by it. Publication, calibration or expanded scope needs separately reviewed authorization.
 
 ## Test status and readiness
 

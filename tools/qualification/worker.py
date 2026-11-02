@@ -1,9 +1,11 @@
-"""Network-isolated trusted qualification UI. Never export a report or raw measurement."""
+"""Network-isolated trusted UI. Optional closed evidence requires separate approval."""
 
 import json
 import math
 import os
 import platform
+import re
+import sys
 import time
 from pathlib import Path
 from threading import Lock
@@ -28,10 +30,27 @@ def environment_checks():
     require(int((group / "memory.max").read_text()) == limits["run_memory_bytes"])
     require((group / "memory.swap.max").read_text().strip() == "0")
     quota, period = map(int, (group / "cpu.max").read_text().split())
-    require(0 < quota / period <= limits["run_cpu_percent"] / 100)
+    require(period > 0 and 0 < quota / period <= limits["run_cpu_percent"] / 100)
     require(int((group / "pids.max").read_text()) == 128)
     # Only loopback may exist in this private network namespace.
     require({item.name for item in Path("/sys/class/net").iterdir()} == {"lo"})
+    kernel = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:[-+].*)?", platform.release())
+    require(kernel is not None)
+    # Standard-library-only so the ordinary-CI sandbox probe stays independent
+    # of the installed agent/schema. Never return raw OS/kernel strings.
+    return {
+        "kernel": dict(zip(("major", "minor", "patch"), map(int, kernel.groups()), strict=True)),
+        "python": {
+            "major": sys.version_info.major,
+            "minor": sys.version_info.minor,
+            "patch": sys.version_info.micro,
+        },
+        "affinity_logical_cpus": len(os.sched_getaffinity(0)),
+        "page_bytes": os.sysconf("SC_PAGE_SIZE"),
+        "monotonic_resolution_ms": time.get_clock_info("perf_counter").resolution * 1000,
+        "cpu_quota_us": quota,
+        "cpu_period_us": period,
+    }
 
 
 def scientific_checks(report):
@@ -149,7 +168,7 @@ def worker(root):
     from lahl_benchmark.rss import LinuxRssProvider
     from lahl_benchmark_schema import RunSettings
 
-    environment_checks()  # Fail before opening/executing any model/runtime.
+    environment = environment_checks()  # Fail before opening/executing any model/runtime.
     frozen = root / "frozen"
     for name in ("authorization.json", "build.json", "llama-server", plan()["model"]["filename"]):
         status = (frozen / name).lstat()
@@ -208,5 +227,8 @@ def worker(root):
         except FileNotFoundError:
             pass
     real_report_checks(report)
-    # The only output is a constant pass marker. No counters/environment/report/logs persist.
+    from .evidence import retain_worker_summary
+
+    retain_worker_summary(root, grant, receipt, report, environment)
+    # Only a constant pass marker; the optional summary never goes to stdout/stderr.
     (root / "data/work/status").write_bytes(b"qualification_checks_passed\n")

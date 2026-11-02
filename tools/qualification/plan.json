@@ -1,5 +1,5 @@
 {
-  "version": "m2-actions-qualification-v1",
+  "version": "m2.1-actions-qualification-v1",
   "repository": "HoneyChainX/local-ai-hardware-lab",
   "repository_id": 1440310875,
   "maintainers": {"HoneyChainX": 188934013},
@@ -58,5 +58,16 @@
     "trials": 3
   },
   "uploads": "disabled",
-  "retention": "observations-memory-only; authorization-metadata-artifact-1-day"
+  "retention": {
+    "default": "discard",
+    "optional": "private_summary_v1",
+    "schema": "0.2.1-qualification-v1",
+    "approval": "RETAIN_ONE_DAY_PRIVATE_SANITIZED_SUMMARY",
+    "private_repository_required": true,
+    "artifact_retention_days": 1,
+    "max_summary_bytes": 65536,
+    "authorization_metadata_days": 1,
+    "publication": "not_approved",
+    "dataset_submission": "disabled"
+  }
 }
