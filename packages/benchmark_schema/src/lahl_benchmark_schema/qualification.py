@@ -177,8 +177,17 @@ class QualificationSummary(ClosedModel):
                 )
                 if item.source != expected:
                     raise ValueError("fixture and observation provenance must never be mixed")
-                if item.unit == "tokens_per_second" and item.counters != counters:
-                    raise ValueError("rate counters disagree with the trial counters")
+                if item.unit == "tokens_per_second":
+                    # M2 emits phase-specific counter snapshots: prompt metrics
+                    # omit decode duration; generation metrics omit prefill
+                    # duration. Compare each supplied counter with the full trial
+                    # snapshot without inventing values for the other phase.
+                    # MetricObservation already requires the relevant count,
+                    # duration, cache policy and rate arithmetic for each metric.
+                    for field in type(counters).model_fields:
+                        value = getattr(item.counters, field)
+                        if value is not None and value != getattr(counters, field):
+                            raise ValueError("rate counters disagree with the trial counters")
             for metric in (MetricId.TTFT, MetricId.STARTUP):
                 if metrics[metric].clock.resolution_ms != self.environment.monotonic_resolution_ms:
                     raise ValueError("client clock metadata differs from the observed environment")
