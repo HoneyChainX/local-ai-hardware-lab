@@ -52,6 +52,77 @@ def fixture_summary():
     )
 
 
+def producer_shape_fixture():
+    """Use the actual M2 parser, then mark every synthetic output test_double.
+
+    No process, binary, model, approval or real observation is involved. Unlike
+    the original hand-built summary fixture, these counters have the producer's
+    phase-specific omissions, while the trial keeps the full native snapshot.
+    """
+    from lahl_benchmark.llama_cpp import rates, snapshot_counters
+
+    base = fixture_summary()
+    final = {
+        "stop_type": "limit",
+        "truncated": False,
+        "tokens_evaluated": 512,
+        "tokens_predicted": 128,
+        "timings": {
+            "cache_n": 0,
+            "prompt_n": 512,
+            "prompt_ms": 100,
+            "prompt_per_second": 5120,
+            "predicted_n": 128,
+            "predicted_ms": 1000,
+            "predicted_per_second": 127,
+        },
+    }
+    parsed = tuple(
+        item.model_copy(update={"source": "test_double"})
+        for item in rates(final, base.requested_settings)
+    )
+    trials = tuple(
+        trial.model_copy(
+            update={
+                "observations": (*parsed, *trial.observations[2:]),
+                "runtime_counters": snapshot_counters(final),
+            }
+        )
+        for trial in base.trials
+    )
+    return base.model_copy(update={"trials": trials})
+
+
+def test_m2_producer_phase_counters_can_enter_summary_without_fabricating_missing_fields():
+    candidate = producer_shape_fixture()
+    first = candidate.trials[0]
+    assert first.observations[0].counters.predicted_ms is None
+    assert first.observations[1].counters.prompt_ms is None
+    assert first.observations[0].counters.decode_steps is None
+    assert first.runtime_counters.decode_steps == 127
+    checked = parse_summary(summary_bytes(candidate))
+    assert checked.evidence_kind == "simulated_fixture" and checked.verification == "unverified"
+    assert checked.trials[0].observations[0].counters.predicted_ms is None
+    assert checked.trials[0].observations[1].counters.prompt_ms is None
+
+
+@pytest.mark.parametrize("duration", ["prompt_ms", "predicted_ms"])
+def test_phase_specific_counter_duration_must_still_match_full_trial(duration):
+    candidate = producer_shape_fixture()
+    # Change only the full snapshot. The metric's internally consistent rate
+    # remains unchanged, so cross-record validation must detect the discrepancy.
+    trial = candidate.trials[0]
+    counters = trial.runtime_counters.model_copy(
+        update={
+            duration: getattr(trial.runtime_counters, duration) + 1,
+        }
+    )
+    trial = trial.model_copy(update={"runtime_counters": counters})
+    changed = candidate.model_copy(update={"trials": (trial, *candidate.trials[1:])})
+    with pytest.raises(EvidenceError):
+        summary_bytes(changed)
+
+
 def retention_context():
     env, event = context()
     event["inputs"].update(retain_summary=True, summary_approval=policy.RETAIN_SUMMARY)
