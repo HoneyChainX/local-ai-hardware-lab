@@ -10,8 +10,9 @@ from threading import Event
 from lahl_benchmark_schema import CapabilityReport, RunSettings
 
 from .controller import ConsentError, RunController
+from .local_index import LocalReportIndex
 from .private import Limits, PrivateRunSpec, prepare_local_spec
-from .reporting import ReportError, export_report, preview, read_report
+from .reporting import ReportError, export_report, preview, read_report, sanitized_bytes
 
 
 class ArgumentsError(ValueError):
@@ -95,6 +96,9 @@ def _parser() -> Parser:
         command.add_argument("report")
         if name == "export":
             command.add_argument("--output", required=True)
+    explore = commands.add_parser("explore", help="Count explicitly selected local reports")
+    explore.add_argument("reports", nargs="+")
+    explore.add_argument("--consent", action="store_true", required=True)
     commands.add_parser("upload", help="Disabled in M1; never makes a network request")
     return parser
 
@@ -140,6 +144,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "upload":
             print("upload_disabled_m1", file=sys.stderr)
             return 2
+        elif args.command == "explore":
+            if len(args.reports) > 100:
+                raise ReportError("too_many_reports")
+            with LocalReportIndex() as index:
+                for path in args.reports:
+                    report = read_report(path)
+                    index.add(sanitized_bytes(report), consent=args.consent)
+                print(json.dumps({"scope": "local_unverified", "counts": index.counts()}))
         elif args.command in {"plan", "run"}:
             settings = RunSettings(backend=args.backend, trials=args.trials)
             limits = Limits(

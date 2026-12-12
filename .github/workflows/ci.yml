@@ -44,6 +44,12 @@ jobs:
       - run: uv run python scripts/export_benchmark_schema.py && git diff --exit-code -- docs/benchmark-agent-m2-report.schema.json
       - run: uv run python scripts/export_qualification_schema.py && git diff --exit-code -- docs/benchmark-agent-m2.1-summary.schema.json
       - run: uv run pytest -q
+      - name: Standalone SDK non-editable install and offline CLI smoke
+        run: |
+          uv sync --frozen --package lahl-simulation --no-editable --no-dev
+          uv run --no-sync python -c 'import importlib.util; import lahl_simulation; assert all(importlib.util.find_spec(m) is None for m in ("fastapi", "sqlalchemy", "lahl_benchmark"))'
+          uv run --no-sync python -m lahl_simulation --help
+          uv run --no-sync python -m lahl_simulation energy --watts 250 --hours 8 --tariff 0.60 --currency ILS
   offline-agent:
     runs-on: ubuntu-latest
     steps:
@@ -97,3 +103,86 @@ jobs:
       - run: uv run alembic -c services/api/alembic.ini upgrade head
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  discovery-platforms:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - run: uv python install 3.12
+      - run: uv sync --frozen --package lahl-simulation --no-editable --no-dev
+      - run: uv run --no-sync python -c "from lahl_simulation.discovery import discover_hardware; p = discover_hardware(consent=True); assert p.os in ('linux', 'windows', 'darwin'); assert p.usable_ram_bytes is None and p.usable_vram_bytes is None; assert p.graphics_status == 'not_requested'"
+  mcp-protocol-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - run: uv python install 3.12
+      - name: Isolated synthetic local MCP protocol smoke
+        run: uv run --isolated --no-project --python 3.12 --with ./packages/simulation --with-requirements tools/mcp_server/requirements.txt python -m tools.mcp_server.smoke
+
+  clean-local-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: runatlas_beta_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Fresh default installation using the documented helper
+        run: |
+          test ! -e .env
+          bash scripts/prepare-local-beta.sh
+          cmp .env .env.example
+      - name: Exercise the installed local production application
+        run: |
+          set -a
+          . ./.env
+          set +a
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Stop isolated CI database
+        if: always()
+        run: docker compose stop
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: uv python install 3.12
+      - name: Audit locked npm production dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+      - name: Audit locked Python runtime dependencies
+        if: always()
+        run: |
+          uv export --frozen --no-dev --no-emit-workspace --no-hashes --format requirements-txt -o "$RUNNER_TEMP/runatlas-requirements.txt"
+          uvx --python 3.12 --from pip-audit==2.9.0 pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/runatlas-requirements.txt"

@@ -20,6 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from lahl_api import db
 from lahl_api.boundary import LocalBoundary
+from lahl_api.developer import create_developer_app
 
 
 class PredictionResponse(Schema):
@@ -130,6 +131,7 @@ def create_app(engine=None) -> FastAPI:
             predictions=predictions,
         )
 
+    app.mount("/api/developer/v1", create_developer_app())
     return app
 
 

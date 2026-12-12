@@ -1,0 +1,3 @@
+# Optional protocol-preview dependency, not part of the core workspace.
+# Direct version pinned for the smoke test; transitive lock and review remain a release gate.
+mcp==1.29.0

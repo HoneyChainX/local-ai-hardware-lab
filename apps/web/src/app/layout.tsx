@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Local AI Hardware Lab",
+  title: "RunAtlas AI — Know Your Machine. Know Your AI.",
   description:
-    "Experimental local AI memory budgeting, with explicit assumptions and evidence.",
+    "Open-source AI hardware literacy. Explore local model memory needs, compatibility and explicit assumptions before you buy or run.",
 };
 
 export default function RootLayout({

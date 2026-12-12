@@ -7,8 +7,11 @@ test("simulate, compare, and explain missing metadata through the real API", asy
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "model’s memory",
+    "Know your AI.",
   );
+  await page.getByText("Learn the foundations of AI hardware literacy", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "RAM and VRAM", exact: true })).toBeVisible();
+  await page.getByText("Learn the foundations of AI hardware literacy", { exact: true }).click();
   await page.getByRole("button", { name: "Estimate first computer" }).click();
   const first = page.getByRole("article", { name: /Result for Synthetic 12/ });
   await expect(
