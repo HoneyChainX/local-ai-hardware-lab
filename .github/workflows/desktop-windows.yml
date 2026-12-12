@@ -34,6 +34,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .venv/Scripts/python.exe -c "import struct, tkinter; assert struct.calcsize('P') == 8"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual Windows coarse discovery without recording device names
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -c "from lahl_simulation.discovery import discover_hardware; p=discover_hardware(consent=True,include_graphics=True); assert p.os=='windows'; assert p.usable_ram_bytes is None and p.usable_vram_bytes is None; assert all(g.evidence=='windows_registry_unverified' and g.reported_vram_total_bytes is None for g in p.graphics_devices)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build portable folder with executable (no admin or installer)
         shell: pwsh
         run: |

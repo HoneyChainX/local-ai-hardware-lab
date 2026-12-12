@@ -81,9 +81,10 @@ profileFile.addEventListener("change",async()=>{
     profile = candidate;
     if(profile.kind === "hardware") {
       paragraph(profileResult, "OS: "+(profile.os??"Unknown")+" · CPU architecture: "+(profile.architecture??"Unknown"));
+      if(profile.cpuModel) paragraph(profileResult, "Reported CPU model: "+profile.cpuModel);
       paragraph(profileResult, "Reported total RAM: "+fmt(profile.totalRam)+" · Usable RAM and VRAM not detected.");
       paragraph(profileResult, "Graphics discovery: "+profile.graphicsStatus);
-      for(const gpu of profile.graphics) paragraph(profileResult, "Vendor: "+gpu.vendor+" · Reported total VRAM: "+fmt(gpu.total));
+      for(const gpu of profile.graphics) paragraph(profileResult, "Vendor: "+gpu.vendor+(gpu.model?" · "+gpu.model:"")+" · Reported total VRAM: "+fmt(gpu.total)+" · "+(gpu.evidence==="windows_registry_unverified"?"Registered driver entry, not verified active":"Linux sysfs report"));
       profileApply.hidden = false;
     } else {
       paragraph(profileResult, "Workload passport · "+profile.origin+" · "+profile.context+" context tokens");

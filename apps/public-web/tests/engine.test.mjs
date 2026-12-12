@@ -52,3 +52,13 @@ test("workload passport is read-only and experimental",()=>{
   assert.equal(imported.origin,"synthetic");
   assert.throws(()=>inspectLocalReport({...p,verified_execution:true}));
 });
+
+test("Windows registry inventory stays unverified and carries no usable VRAM",()=>{
+  const p={os:"windows",cpu_architecture:"x86_64",cpu_model:"Intel(R) Core(TM) i7",os_reported_total_ram_bytes:32*GIB,usable_ram_bytes:null,usable_vram_bytes:null,graphics_devices:[{vendor:"nvidia",model:"NVIDIA GeForce RTX 4070",reported_vram_total_bytes:null,evidence:"windows_registry_unverified"}],graphics_status:"partial",evidence:"local_os_reported_unverified"};
+  const report=inspectLocalReport(p);
+  assert.equal(report.cpuModel,p.cpu_model);
+  assert.equal(report.graphics[0].model,p.graphics_devices[0].model);
+  assert.equal(report.graphics[0].total,null);
+  assert.throws(()=>inspectLocalReport({...p,cpu_model:"<script>"}));
+  assert.throws(()=>inspectLocalReport({...p,graphics_devices:[{...p.graphics_devices[0],reported_vram_total_bytes:8*GIB}]}));
+});
