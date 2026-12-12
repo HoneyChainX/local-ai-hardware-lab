@@ -10,11 +10,11 @@ The release target is a reproducible local educational and analytical tool, not 
 | --- | --- |
 | Existing core software | CI passed at eb056295465ffab9671d5edf94dab7112a938faf, run 49024921568; exact final commit must pass again |
 | Academy and capability map | CI jobs passed at ab63ff8ac0c0e9ac95a38397c919c793051d0a81; final candidate rerun required |
-| Metadata explorer | Fix formatting issue; require Python, API and browser checks on exact final head |
-| Installation | Locked dependency install, migration, build, browser suite, SDK non-editable installation; manual clean default bootstrap on a supported machine still required |
+| Metadata explorer | Previous formatting issue resolved; CI passed at 637fea24b4a9e3d9cd33fbbad7e0b82cd9f6038b (run 49026482893). Recheck final head. |
+| Installation | Locked dependency install, migration, build, browser suite, SDK non-editable installation; new clean-local-install CI job invokes the documented setup helper and production browser suite on a fresh runner; verify its result; independent human acceptance remains recommended |
 | Hardware discovery | Coarse OS/architecture/RAM; new cross-platform runner smoke; no GPU qualification, Windows/macOS graphics incomplete |
 | MCP | Isolated local stdio preview smoke with pinned direct SDK; transitive lock and review required before treating as a supported distribution |
-| Security | Local loopback binding, bounded requests, explicit provenance, no automatic upload; review dependency alerts, license and private vulnerability reporting settings before publication |
+| Security | Local loopback binding, bounded requests, explicit provenance, no automatic upload; new dependency-audit CI job audits locked npm production and Python runtime dependencies; verify results, license and private reporting settings before publication. Administrative alert settings require maintainer access. |
 | User acceptance | Follow LOCAL_BETA.md on a fresh machine; record SHA, environment and synthetic tests |
 | Merge | Review full PR, required checks green for exact head, resolve conflicts; no forced merge |
 | Publication | Maintainer authorization for chosen tag/release; verify clean installation from exact tag and disclose all limits |
@@ -31,7 +31,7 @@ The release target is a reproducible local educational and analytical tool, not 
 ## Release procedure
 
 1. Review the full change set, verify final CI and perform the documented local acceptance test.
-2. Record exact commit SHA, CI URLs, environment, test results and known limitations. Do not reuse a historical green check as final evidence.
+2. Record exact commit SHA, CI URLs, environment, test results and known limitations. A clean runner is installation evidence, not independent human usability feedback. Do not reuse a historical green check as final evidence.
 3. Merge through the repository's review process. Verify the merged SHA and main CI.
 4. With maintainer authorization create the beta tag and prerelease, using the reviewed release notes; do not publish Python packages or benchmark data automatically.
 5. Invite feedback using synthetic examples first; never solicit sensitive data or imply verified performance.

@@ -134,3 +134,55 @@ jobs:
       - run: uv python install 3.12
       - name: Isolated synthetic local MCP protocol smoke
         run: uv run --isolated --no-project --python 3.12 --with ./packages/simulation --with-requirements tools/mcp_server/requirements.txt python -m tools.mcp_server.smoke
+
+  clean-local-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: runatlas_beta_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Fresh default installation using the documented helper
+        run: |
+          test ! -e .env
+          bash scripts/prepare-local-beta.sh
+          cmp .env .env.example
+      - name: Exercise the installed local production application
+        run: |
+          set -a
+          . ./.env
+          set +a
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: Stop isolated CI database
+        if: always()
+        run: docker compose stop
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: uv python install 3.12
+      - name: Audit locked npm production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Audit locked Python runtime dependencies
+        if: always()
+        run: |
+          uv export --frozen --no-dev --no-emit-workspace --no-hashes --format requirements-txt -o "$RUNNER_TEMP/runatlas-requirements.txt"
+          uvx --python 3.12 --from pip-audit==2.9.0 pip-audit --no-deps --disable-pip -r "$RUNNER_TEMP/runatlas-requirements.txt"

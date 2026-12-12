@@ -11,7 +11,7 @@
   <a href="#run-locally">Get started</a> ·
   <a href="#what-you-can-do-today">Features</a> ·
   <a href="docs/AI_HARDWARE_LITERACY.md">Manifesto</a> ·
-  <a href="docs/INSTALLATION.md">Documentation</a> ·
+  <a href="docs/LOCAL_BETA.md">Documentation</a> ·
   <a href="LICENSE">Apache-2.0</a>
 </p>
 
@@ -31,6 +31,14 @@ RunAtlas AI is an open-source initiative for **AI Hardware Literacy**. It helps 
 **Evidence matters:** no verified benchmarks, calibrated predictions, or accuracy claims are available. Starter examples are synthetic. The first product release is not yet published. The application is local-only.
 
 **Developer-platform candidate:** see the [local beta guide](docs/LOCAL_BETA.md), [acceptance checklist](docs/RELEASE_READINESS.md), [decision tools](docs/DECISION_TOOLS.md), and [integrations](docs/DEVELOPER_INTEGRATIONS.md). The proposed local beta adds guided decisions, a workload passport, capacity alternatives, model metadata inspection, an academy, a capability map, and developer CLI/API tools. This branch is a candidate, not a published release. MCP is a preview; benchmark qualification and public data remain separate gates.
+
+## Quick start — local beta candidate
+
+Follow the [local beta guide](docs/LOCAL_BETA.md) to prepare a clean local installation. No GPU or model weights are required. Use the reviewed commit (or release tag once published); never expose the unauthenticated local service to the public Internet.
+
+- [Proposed beta release notes](docs/releases/v0.1.0-beta.1.md)
+- [Contributing](CONTRIBUTING.md) and [community evidence roadmap](docs/IMPACT_AND_EVIDENCE.md)
+- [Security and vulnerability reporting](SECURITY.md)
 
 ## A new literacy for the AI age
 

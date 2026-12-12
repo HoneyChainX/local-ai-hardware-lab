@@ -46,4 +46,6 @@ Open http://127.0.0.1:3000. API health: http://127.0.0.1:8000/api/v1/health. Dev
 
 All analytical estimates are experimental; examples are synthetic. The CPU measurement adapter is implemented but actual device/model/runtime qualification remains pending. No calibrated throughput, latency, empirical accuracy, public upload service or public benchmark database exists. Only local single-user operation is supported. The optional MCP transport, real remote retrieval and expanded graphics providers remain previews or incomplete; refer to the acceptance checklist.
 
+For a tagged release, replace the development checkout with the exact published tag. The [candidate release notes](releases/v0.1.0-beta.1.md) describe the initial scope. CI now also runs the same setup helper on a fresh Linux runner with a disposable database and production browser tests; check the result for the exact commit.
+
 Report reproducible software defects using the [issue template](../.github/ISSUE_TEMPLATE/beta-feedback.md). Do not post private data, credentials, raw reports or security vulnerabilities publicly.
