@@ -34,3 +34,9 @@ Run `node --test apps/public-web/tests/engine.test.mjs` from the root. Serve onl
 Cloudflare API confirmed Worker `runatlas-ai`, deployment `e22532acc9c74f4089777ac86dd4b907`, source commit `00ccd0e064d624816efc909150f12a5c8685875f`, on 2026-12-12. Assigned URL: https://runatlas-ai.smartcody94.workers.dev/. The current deployment uses a small module serving the checked-in HTML/CSS/JS as embedded static response bodies with a fixed allowlist and the same security headers. This was an API upload, not Workers Builds or Wrangler Static Assets; GitHub automatic deployment is not configured. Independent external HTTP verification was unavailable. The separate static-assets configuration remains the preferred long-term path.
 
 The desktop/Web bridge is in development: local profile and reduced workload passport files are read only in the browser, with closed schema validation. Discovery totals never populate usable capacity automatically. Review and enter capacities explicitly.
+
+### Desktop bridge update
+
+Cloudflare confirmed API deployment `cdac26f0f54b4b9d8c97ae4eeef3456b` from merged commit `65830775cf16a4f92198031980ec48f714186c1f`. The tested PR and merged Git trees are identical. The public URL remains https://runatlas-ai.smartcody94.workers.dev/. Independent external HTTP verification is unavailable. The import feature is now included in the deployed module.
+
+The reproducible module builder is `node apps/public-web/scripts/build-worker.mjs FULL_GIT_SHA OUTPUT.mjs`, using only the exact four public assets and security headers. The test suite exercises the same routing and response contract. GitHub CI produces a downloadable module artifact, not an automatic deployment. Workers Builds or credentialed deployment remains a separate setup step. No account secrets should enter the repository.

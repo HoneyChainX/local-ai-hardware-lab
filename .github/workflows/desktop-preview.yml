@@ -1,0 +1,41 @@
+name: Desktop preview distribution
+on:
+  pull_request:
+    paths: ['packages/simulation/**', 'tools/desktop_preview/**', '.github/workflows/desktop-preview.yml', 'docs/DESKTOP_COMPANION.md']
+  push:
+    branches: [main]
+    paths: ['packages/simulation/**', 'tools/desktop_preview/**', '.github/workflows/desktop-preview.yml', 'docs/DESKTOP_COMPANION.md']
+permissions:
+  contents: read
+jobs:
+  desktop-wheel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - run: uv python install 3.12
+      - run: uv sync --frozen --package lahl-simulation --no-dev
+      - name: Build standalone simulation wheel
+        run: uv build --wheel --out-dir "$RUNNER_TEMP/desktop-preview" packages/simulation
+      - name: Verify installed wheel in isolated environment
+        run: |
+          wheel=$(find "$RUNNER_TEMP/desktop-preview" -name '*.whl' -print -quit)
+          test -n "$wheel"
+          uv run --isolated --no-project --python 3.12 --with "$wheel" python -c 'from lahl_simulation.desktop import main; assert callable(main)'
+          cp LICENSE docs/DESKTOP_COMPANION.md "$RUNNER_TEMP/desktop-preview/"
+      - name: Exercise desktop window using synthetic consent and discovery
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth
+          xvfb-run -a uv run --no-sync python tools/desktop_preview/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runatlas-desktop-python-preview
+          path: ${{ runner.temp }}/desktop-preview/
+          if-no-files-found: error
+          retention-days: 14
