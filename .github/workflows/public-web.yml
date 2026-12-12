@@ -10,7 +10,7 @@ permissions:
 jobs:
   static-web:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,3 +23,6 @@ jobs:
       - name: Check isolated static asset configuration
         run: |
           node -e 'const fs=require("fs"); const cfg=JSON.parse(fs.readFileSync("apps/public-web/wrangler.jsonc")); if(cfg.main || cfg.assets.directory!=="./public") process.exit(1); const expected=["_headers","app.mjs","engine.mjs","index.html","style.css"]; if(JSON.stringify(fs.readdirSync("apps/public-web/public").sort())!==JSON.stringify(expected)) process.exit(1)'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config apps/public-web/tests/browser.config.mjs
