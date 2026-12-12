@@ -1,5 +1,10 @@
 # RunAtlas AI — brand direction
 
+## Public banner
+
+![RunAtlas AI public banner](RunAtlas%20AI_%20Know%20Your%20Machine.png)
+
+
 **Know Your Machine. Know Your AI.**
 
 *Predict before you buy. Understand before you run.*

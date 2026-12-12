@@ -1,14 +1,36 @@
-# RunAtlas AI
-
 <p align="center">
-  <img src="docs/brand/RunAtlas AI_ Know Your Machine.png" alt="RunAtlas AI visual identity — clarity, capability, future-readiness" width="720">
+  <img src="docs/brand/RunAtlas%20AI_%20Know%20Your%20Machine.png" alt="RunAtlas AI — Know Your Machine. Know Your AI." width="100%">
 </p>
 
-**Know Your Machine. Know Your AI.**
+<h1 align="center">RunAtlas AI</h1>
 
-*Predict before you buy. Understand before you run.*
+<p align="center"><strong>Know Your Machine. Know Your AI.</strong></p>
+<p align="center">Predict before you buy. Understand before you run.</p>
 
-RunAtlas AI (formerly Local AI Hardware Lab) is an open-source initiative for **AI hardware literacy**: understanding the relationship between models, computing resources, software, energy, and practical capability. Our first implementation is an experimental local AI memory-budgeting lab.
+<p align="center">
+  <a href="#run-locally">Get started</a> ·
+  <a href="#what-you-can-do-today">Features</a> ·
+  <a href="docs/AI_HARDWARE_LITERACY.md">Manifesto</a> ·
+  <a href="docs/INSTALLATION.md">Documentation</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+RunAtlas AI is an open-source initiative for **AI Hardware Literacy**. It helps you understand the relationship between local AI workloads, hardware capacity, runtime compatibility and resource requirements — before you invest in a new machine or attempt to run a model.
+
+## What you can do today
+
+| Capability | Current status |
+| --- | --- |
+| Estimate RAM and VRAM requirements | Experimental analytical memory budgets with explicit assumptions |
+| Compare computers | Compare the same declared model and workload on 2–10 configurations |
+| Understand compatibility | Documented, unknown or unsupported; independent of theoretical memory fit |
+| Inspect model memory | Weight placement, context, KV cache, concurrency and overhead ranges |
+| Reproduce estimates | Standalone Python engine, typed local API and saved input snapshots |
+| Collect local benchmark observations | CPU adapter implemented; real-device qualification pending; uploads disabled |
+
+**Evidence matters:** no verified benchmarks, calibrated predictions, or accuracy claims are available. Starter examples are synthetic. The first product release is not yet published. The application is local-only.
+
+**Developers:** a broader SDK, decision tools, runtime integrations, hardware discovery, cost analysis and MCP integration are being developed separately. See [developer platform PR #11](https://github.com/HoneyChainX/runatlas-ai/pull/11) for the current development scope; these features are not part of the main-branch release baseline.
 
 ## A new literacy for the AI age
 
@@ -31,20 +53,6 @@ We call this idea **AI Hardware Literacy**. It should be accessible to students,
 Our long-term vision is an atlas of practical AI capability: tools to understand hardware, compare models and configurations, evaluate operating costs, and learn from reproducible measurements. This is a direction, not a claim that those capabilities are already complete.
 
 Read the [manifesto](docs/AI_HARDWARE_LITERACY.md) and [brand direction](docs/brand/README.md).
-
-## The vision in pictures
-
-<p align="center">
-  <img src="docs/brand/runatlas_ai_know_your_machine.png" alt="AI Hardware Literacy manifesto: Know Your Machine. Know Your AI." width="520">
-</p>
-
-### Future product direction
-
-**Design concept only — not a screenshot of the current application.** The fit scores, throughput, latency, and energy figures in this artwork are fictional design examples, not measurements or validated predictions. Some depicted features are still planned.
-
-![RunAtlas AI aspirational interface concept](docs/brand/runatlas_ai_hardware_intelligence_platform.png)
-
-See the [visual identity and artwork gallery](docs/brand/README.md) for context.
 
 ## Current implementation and evidence
 
@@ -175,6 +183,31 @@ Still missing: Metal/unified/shared-memory modeling, other runtime/version/devic
 The [technical and scientific review of PR #2](docs/PR_2_REVIEW.md) records findings, reproducible regressions, fixes, and remaining limits.
 
 The original [MVP specification](docs/MVP_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [task 001](docs/CODEX_TASK_001.md) remain the product baseline.
+
+## Product vision
+
+Our longer-term goal is an open atlas of practical AI capability, bringing model planning, hardware awareness, resource estimates, cost and reproducible measurements together.
+
+<details>
+<summary>Explore the future interface concept</summary>
+
+**Illustration only — not an application screenshot.** All fit scores, throughput, latency, and energy figures shown are fictional design examples, not measured results or validated predictions. Some features are not implemented.
+
+![RunAtlas AI future interface concept](docs/brand/runatlas_ai_hardware_intelligence_platform.png)
+
+</details>
+
+<details>
+<summary>AI Hardware Literacy manifesto poster</summary>
+
+<p align="center">
+  <img src="docs/brand/runatlas_ai_know_your_machine.png" alt="AI Hardware Literacy manifesto poster" width="480">
+</p>
+
+</details>
+
+[Visual identity and artwork gallery](docs/brand/README.md).
+
 
 ## License
 
