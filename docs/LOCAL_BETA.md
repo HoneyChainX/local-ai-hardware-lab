@@ -1,6 +1,6 @@
 # RunAtlas AI — local beta quick start
 
-Status: development candidate, not a published tag. The proposed product label is v0.1.0-beta.1, subject to maintainer review. Use the exact reviewed commit from PR #11 until a release exists.
+Status: development candidate, not a published tag. The proposed product label is v0.1.0-beta.1, subject to maintainer review. The main branch contains the merged local beta candidate. Use an exact reviewed commit until a release exists.
 
 ## Prerequisites and setup
 
@@ -9,7 +9,6 @@ Git, Python 3.12+, uv, Node.js 24/npm, Docker Engine with Compose, and a POSIX s
 ```sh
 git clone https://github.com/HoneyChainX/runatlas-ai.git
 cd runatlas-ai
-git checkout feat/developer-platform-foundation
 bash scripts/prepare-local-beta.sh
 ```
 
@@ -49,3 +48,5 @@ All analytical estimates are experimental; examples are synthetic. The CPU measu
 For a tagged release, replace the development checkout with the exact published tag. The [candidate release notes](releases/v0.1.0-beta.1.md) describe the initial scope. CI now also runs the same setup helper on a fresh Linux runner with a disposable database and production browser tests; check the result for the exact commit.
 
 Report reproducible software defects using the [issue template](../.github/ISSUE_TEMPLATE/beta-feedback.md). Do not post private data, credentials, raw reports or security vulnerabilities publicly.
+
+For a lightweight local discovery-only GUI and manual transfer to the Web preview, see [Desktop Companion](DESKTOP_COMPANION.md).

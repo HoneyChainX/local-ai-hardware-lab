@@ -1,4 +1,4 @@
-import { calculateMemory, calculateCost, GIB } from "./engine.mjs";
+import { calculateMemory, calculateCost, GIB, inspectLocalReport } from "./engine.mjs";
 const form = document.querySelector("#memory-form");
 const output = document.querySelector("#memory-result");
 const status = document.querySelector("#memory-status");
@@ -49,4 +49,67 @@ cost.addEventListener("submit", event => {
     const money = n => n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + value.currency;
     costResult.textContent = "Energy: " + value.kwh.toLocaleString("en-US", {maximumFractionDigits: 3}) + " kWh · Electricity: " + money(value.electricity) + " · Total: " + money(value.total);
   } catch(error) { costResult.textContent = error instanceof Error ? error.message : "Calculation unavailable."; }
+});
+
+
+const profileFile = document.querySelector("#profile-file");
+const profileStatus = document.querySelector("#profile-status");
+const profileResult = document.querySelector("#profile-result");
+const profileApply = document.querySelector("#profile-apply");
+const profileRam = document.querySelector("#profile-ram");
+const profileGpu = document.querySelector("#profile-gpu");
+let profile = null;
+let selection = 0;
+function clearProfile() {
+  selection++;
+  profile = null; profileResult.replaceChildren(); profileResult.hidden = true;
+  profileApply.hidden = true; profileRam.value = ""; profileGpu.value = "";
+  profileStatus.textContent = "No profile selected.";
+}
+document.querySelector("#clear-profile").addEventListener("click",()=>{
+  profileFile.value = ""; clearProfile();
+});
+profileFile.addEventListener("change",async()=>{
+  clearProfile();
+  const token = selection;
+  const file = profileFile.files?.[0];
+  if(!file) return;
+  try {
+    if(file.size > 64*1024) throw new Error("File too large.");
+    const candidate = inspectLocalReport(JSON.parse(await file.text()));
+    if(token !== selection) return;
+    profile = candidate;
+    if(profile.kind === "hardware") {
+      paragraph(profileResult, "OS: "+(profile.os??"Unknown")+" · CPU architecture: "+(profile.architecture??"Unknown"));
+      paragraph(profileResult, "Reported total RAM: "+fmt(profile.totalRam)+" · Usable RAM and VRAM not detected.");
+      paragraph(profileResult, "Graphics discovery: "+profile.graphicsStatus);
+      for(const gpu of profile.graphics) paragraph(profileResult, "Vendor: "+gpu.vendor+" · Reported total VRAM: "+fmt(gpu.total));
+      profileApply.hidden = false;
+    } else {
+      paragraph(profileResult, "Workload passport · "+profile.origin+" · "+profile.context+" context tokens");
+      paragraph(profileResult, "Readiness: "+profile.readiness+" · Experimental, execution not verified.");
+      for(const [name,r] of [["RAM",profile.ram],["VRAM",profile.gpu]]) {
+        paragraph(profileResult,name+": "+r.fit+" · Capacity "+fmt(r.capacity)+" · Upper shortfall "+fmt(r.shortfall));
+      }
+    }
+    profileResult.hidden = false;
+    profileStatus.textContent = "Unverified local report. No data uploaded.";
+  } catch {
+    if(token===selection) profileStatus.textContent = "Unsupported or invalid RunAtlas JSON (maximum 64 KiB).";
+  }
+});
+document.querySelector("#apply-profile").addEventListener("click",()=>{
+  if(profile?.kind!=="hardware") return;
+  for(const field of [profileRam,profileGpu]) {
+    if(field.validity.badInput || (field.value!=="" && (!Number.isFinite(Number(field.value)) || Number(field.value)<0 || Number(field.value)>2**20))) {
+      profileStatus.textContent = "Enter valid nonnegative capacities or leave unknown."; return;
+    }
+  }
+  if(profile.totalRam!==null && profileRam.value!=="" && Number(profileRam.value)*GIB>profile.totalRam) {
+    profileStatus.textContent = "Reviewed RAM cannot exceed the reported total."; return;
+  }
+  form.elements.namedItem("aRam").value=profileRam.value;
+  form.elements.namedItem("aGpu").value=profileGpu.value;
+  edited=true; clear(); status.textContent="Reviewed capacity assumptions applied. Calculate again.";
+  profileStatus.textContent="Applied manually reviewed capacities to Computer A. No data uploaded.";
 });

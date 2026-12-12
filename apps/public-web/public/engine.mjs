@@ -76,3 +76,57 @@ export function calculateCost(input) {
   const kwh = watts * hours / 1000;
   return { currency, kwh, electricity: kwh * rate, total: purchase + kwh * rate, evidence: "caller_supplied_scenario" };
 }
+
+
+// Closed projections of local report formats. Do not render arbitrary file text or infer usable memory.
+function exactKeys(value, keys) {
+  if (!value || typeof value !== "object" || Array.isArray(value) ||
+      Object.keys(value).length !== keys.length || keys.some(k => !Object.hasOwn(value,k))) {
+    throw new Error("Unexpected report schema.");
+  }
+}
+function choice(value, values) {
+  if (!values.includes(value)) throw new Error("Unexpected report value.");
+  return value;
+}
+function reportedBytes(value) {
+  if (value === null) return null;
+  if (!Number.isSafeInteger(value) || value < 0 || value > MAX_BYTES) throw new Error("Invalid memory value.");
+  return value;
+}
+export function inspectLocalReport(value) {
+  if (value?.format === "runatlas-workload-summary-v1") {
+    const resource = r => {
+      exactKeys(r,["used","capacity_bytes","required_bytes","fit","shortfall_lower_bytes","shortfall_upper_bytes"]);
+      if (typeof r.used !== "boolean") throw new Error("Invalid resource.");
+      if (r.required_bytes !== null) {
+        exactKeys(r.required_bytes,["lower","upper"]);
+        if (reportedBytes(r.required_bytes.lower) === null || reportedBytes(r.required_bytes.upper) === null ||
+            r.required_bytes.lower > r.required_bytes.upper) throw new Error("Invalid range.");
+      }
+      return {used:r.used, capacity:reportedBytes(r.capacity_bytes), required:r.required_bytes,
+        fit:choice(r.fit,["fits","exceeds","borderline","unknown"]),
+        shortfall:reportedBytes(r.shortfall_upper_bytes)};
+    };
+    exactKeys(value,["format","estimator_version","hardware_origin","model_origin","runtime_origin","context_tokens","concurrent_requests","ram","gpu","readiness","theoretical_fit","compatibility_status","evidence","verified_execution","limitations"]);
+    if (value.evidence !== "experimental" || value.verified_execution !== false) throw new Error("Unexpected evidence.");
+    for(const k of ["hardware_origin","model_origin","runtime_origin"]) choice(value[k],["synthetic","user_supplied"]);
+    if (!Number.isSafeInteger(value.context_tokens) || value.context_tokens < 1 ||
+        !Number.isSafeInteger(value.concurrent_requests) || value.concurrent_requests < 1) throw new Error("Invalid workload.");
+    return {kind:"passport", origin:value.hardware_origin, context:value.context_tokens,
+      readiness:choice(value.readiness,["conditional_fit","memory_shortfall","unsupported","needs_evidence"]),
+      ram:resource(value.ram), gpu:resource(value.gpu)};
+  }
+  exactKeys(value,["os","cpu_architecture","os_reported_total_ram_bytes","usable_ram_bytes","usable_vram_bytes","graphics_devices","graphics_status","evidence"]);
+  if (value.evidence !== "local_os_reported_unverified" || value.usable_ram_bytes !== null ||
+      value.usable_vram_bytes !== null || !Array.isArray(value.graphics_devices) || value.graphics_devices.length > 16) throw new Error("Unexpected discovery report.");
+  return {kind:"hardware",os:choice(value.os,["linux","windows","darwin",null]),
+    architecture:choice(value.cpu_architecture,["x86_64","x86","aarch64",null]),
+    totalRam:reportedBytes(value.os_reported_total_ram_bytes),
+    graphicsStatus:choice(value.graphics_status,["not_requested","unavailable","partial"]),
+    graphics:value.graphics_devices.map(g=>{
+      exactKeys(g,["vendor","reported_vram_total_bytes","evidence"]);
+      if(g.evidence!=="linux_sysfs_unverified") throw new Error("Unexpected graphics evidence.");
+      return {vendor:choice(g.vendor,["nvidia","amd","intel","other"]),total:reportedBytes(g.reported_vram_total_bytes)};
+    })};
+}
