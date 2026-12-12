@@ -28,3 +28,7 @@ Open the Web preview and use Bring your hardware profile to select a discovery J
 ## Validation limits
 
 The profile writer and parser have automated checks; actual GUI interaction on physical Windows/Linux/macOS machines and signed distributables remain outstanding. No hardware certification, runtime compatibility, or measured performance is implied.
+
+## Standalone Python wheel preview
+
+The Desktop preview distribution workflow builds the simulation wheel, verifies import from an isolated installed environment, exercises the desktop window on an isolated Linux display with synthetic discovery, and attaches the wheel, license and instructions as an Actions artifact after successful checks. This is a test distribution, not an EXE/MSI or a signed installer. Download the artifact from the successful workflow run for the intended revision. With a trusted Python 3.12+ and Tk installation, install the wheel in a dedicated virtual environment and run `python -m lahl_simulation.desktop`. Dependency installation requires Internet access unless the required packages are already available locally. No Docker or database is required. Native Windows and macOS GUI validation remains pending.

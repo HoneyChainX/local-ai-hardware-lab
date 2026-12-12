@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test apps/public-web/tests/engine.test.mjs
+      - run: node --test apps/public-web/tests/*.test.mjs
       - run: node --check apps/public-web/public/app.mjs
       - name: Check isolated static asset configuration
         run: |
@@ -26,3 +26,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --config apps/public-web/tests/browser.config.mjs
+      - name: Generate reviewed API-upload Worker module
+        run: node apps/public-web/scripts/build-worker.mjs "$GITHUB_SHA" "$RUNNER_TEMP/runatlas-worker.mjs"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runatlas-web-worker
+          path: ${{ runner.temp }}/runatlas-worker.mjs
+          if-no-files-found: error
+          retention-days: 14
