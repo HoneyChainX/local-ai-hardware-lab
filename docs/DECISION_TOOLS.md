@@ -75,3 +75,7 @@ The web test suite includes mocked response rejection and real local API browser
 integration for all four operations. CI also checks a non-editable SDK installation
 without the API, database ORM, or benchmark agent. These checks do not establish
 hardware performance or public deployment readiness.
+
+## Guided decisions (unreleased)
+
+The new Guided AI decisions panel supports compatibility for a selected current computer, screening the current model and explicitly selected synthetic teaching artifacts, a two-context comparison with explicit review of constant overhead assumptions, and a blank ownership-cost form. It uses the same stateless local API; there is no automatic discovery or live catalog. Results are hidden when the corresponding inputs change. The advanced JSON panel remains available for complex candidates and independent assumptions.

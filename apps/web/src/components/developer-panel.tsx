@@ -29,7 +29,7 @@ function Evidence({ value }: { value: Assessment }) {
   );
 }
 
-function Results({ result }: { result: DeveloperResult }) {
+export function Results({ result }: { result: DeveloperResult }) {
   if (result.mode === "compatibility") return <Evidence value={result.data} />;
   if (result.mode === "recommend") return (
     <div>{result.data.map((row) => (
