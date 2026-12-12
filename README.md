@@ -1,5 +1,9 @@
 # RunAtlas AI
 
+<p align="center">
+  <img src="docs/brand/runatlas_ai_brand_identity_board.png" alt="RunAtlas AI visual identity — clarity, capability, future-readiness" width="720">
+</p>
+
 **Know Your Machine. Know Your AI.**
 
 *Predict before you buy. Understand before you run.*
@@ -27,6 +31,20 @@ We call this idea **AI Hardware Literacy**. It should be accessible to students,
 Our long-term vision is an atlas of practical AI capability: tools to understand hardware, compare models and configurations, evaluate operating costs, and learn from reproducible measurements. This is a direction, not a claim that those capabilities are already complete.
 
 Read the [manifesto](docs/AI_HARDWARE_LITERACY.md) and [brand direction](docs/brand/README.md).
+
+## The vision in pictures
+
+<p align="center">
+  <img src="docs/brand/runatlas_ai_know_your_machine.png" alt="AI Hardware Literacy manifesto: Know Your Machine. Know Your AI." width="520">
+</p>
+
+### Future product direction
+
+**Design concept only — not a screenshot of the current application.** The fit scores, throughput, latency, and energy figures in this artwork are fictional design examples, not measurements or validated predictions. Some depicted features are still planned.
+
+![RunAtlas AI aspirational interface concept](docs/brand/runatlas_ai_hardware_intelligence_platform.png)
+
+See the [visual identity and artwork gallery](docs/brand/README.md) for context.
 
 ## Current implementation and evidence
 
