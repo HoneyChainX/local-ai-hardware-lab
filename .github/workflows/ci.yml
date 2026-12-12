@@ -181,15 +181,6 @@ jobs:
       - run: uv python install 3.12
       - name: Audit locked npm production dependencies
         run: npm audit --omit=dev --audit-level=moderate
-      - name: Propose lockfile-only remediation for maintainer review
-        if: failure()
-        run: |
-          status=0
-          npm audit fix --package-lock-only --ignore-scripts --no-fund --audit-level=moderate || status=$?
-          echo 'RUNATLAS_LOCK_PATCH_BEGIN'
-          git diff --no-ext-diff --no-color -- package-lock.json package.json apps/web/package.json
-          echo 'RUNATLAS_LOCK_PATCH_END'
-          exit "$status"
       - name: Audit locked Python runtime dependencies
         if: always()
         run: |

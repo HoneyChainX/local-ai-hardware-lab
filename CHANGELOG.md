@@ -4,6 +4,8 @@ Product releases and internal estimator versions are tracked separately. Entries
 
 ## Unreleased
 
+- Updated the locked Next.js dependency from 16.4.3 to 16.5.1 and related registry packages using the reviewed npm-generated lockfile remediation. The npm production audit now rejects moderate and higher advisories; rerun full CI on the changed lockfile before publication.
+
 - RunAtlas AI developer-platform candidate: AI Hardware Literacy guide and academy, guided decisions, workload-specific hardware passport and reduced local export, capacity-only alternatives, capability map, offline model metadata review, opt-in discovery/metadata CLI, stateless SDK/API, energy and ownership-cost arithmetic, local runtime probes, and optional MCP preview. See [local beta scope](docs/LOCAL_BETA.md) and [release gates](docs/RELEASE_READINESS.md). No validated speed predictions or public benchmark data.
 
 - M2.1 qualification evidence: separate closed summary schema, actual per-trial measurements/methods/uncertainty and minimized environment metadata, explicit two-dispatch private-retention consent, live private-visibility checks, bounded secure handoff and optional one-day private artifact. Default discard, disabled qualification, one-use approval, billing acknowledgment and disabled agent uploads remain. No real observation, community ingestion, calibration or publication is introduced. See [consent, retention and limitations](docs/M2_1_PRIVATE_EVIDENCE.md).
