@@ -44,6 +44,12 @@ jobs:
       - run: uv run python scripts/export_benchmark_schema.py && git diff --exit-code -- docs/benchmark-agent-m2-report.schema.json
       - run: uv run python scripts/export_qualification_schema.py && git diff --exit-code -- docs/benchmark-agent-m2.1-summary.schema.json
       - run: uv run pytest -q
+      - name: Standalone SDK non-editable install and offline CLI smoke
+        run: |
+          uv sync --frozen --package lahl-simulation --no-editable --no-dev
+          uv run --no-sync python -c 'import importlib.util; import lahl_simulation; assert all(importlib.util.find_spec(m) is None for m in ("fastapi", "sqlalchemy", "lahl_benchmark"))'
+          uv run --no-sync python -m lahl_simulation --help
+          uv run --no-sync python -m lahl_simulation energy --watts 250 --hours 8 --tariff 0.60 --currency ILS
   offline-agent:
     runs-on: ubuntu-latest
     steps:

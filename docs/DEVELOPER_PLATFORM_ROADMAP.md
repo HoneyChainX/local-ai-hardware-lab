@@ -40,8 +40,8 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 - P09: optional stdio MCP wrapper and offline tool functions implemented; transport dependencies and protocol testing pending.
 - P10: private in-memory report index and validation foundation implemented; public ingestion and publication remain gated by M2–M7; no qualified dataset exists.
 - P11: dated purchase and electricity cost arithmetic exposed through SDK, CLI and stateless local API; throughput ratio unavailable pending comparable qualified measurements.
-- Advanced web panel for compatibility, model screening, configuration frontier and cost implemented; browser verification pending.
-- Run existing CI and a standalone install smoke check; inspect results before merge. This branch does not start real benchmarks, download models, enable uploads, alter settings, or publish releases.
+- Advanced web panel for compatibility, model screening, configuration frontier and cost implemented; unit and real-API browser checks added, verification pending.
+- Existing CI includes a new non-editable standalone SDK install/CLI smoke check; inspect results before merge. This branch does not start real benchmarks, download models, enable uploads, alter settings, or publish releases.
 
 ## Definition of done
 
