@@ -1,6 +1,6 @@
 """Versioned stateless API, separately documented from persistent predictions."""
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from lahl_simulation.decisions import (
     ConfigurationCandidates,
     ConfigurationDecision,
@@ -9,8 +9,9 @@ from lahl_simulation.decisions import (
     optimize,
     recommend,
 )
+from lahl_simulation.metadata import MetadataImport
 from lahl_simulation.passport import HardwarePassport, build_passport
-from lahl_simulation.schemas import SimulationRequest
+from lahl_simulation.schemas import ModelArtifact, SimulationRequest
 from lahl_simulation.sdk import CompatibilityResult, assess_compatibility
 from lahl_simulation.value import CostResult, CostScenario, ownership_cost
 
@@ -41,5 +42,12 @@ def create_developer_app() -> FastAPI:
     @app.post("/passport", response_model=HardwarePassport)
     def passport(request: SimulationRequest):
         return build_passport(request)
+
+    @app.post("/models/import", response_model=ModelArtifact)
+    def import_model(request: MetadataImport):
+        try:
+            return request.to_model()
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Invalid or unsupported metadata.") from None
 
     return app

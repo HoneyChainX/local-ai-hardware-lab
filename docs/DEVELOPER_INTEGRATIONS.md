@@ -55,3 +55,7 @@ serials or hostnames are returned, no external executable is invoked, and no
 results are uploaded. At most 16 entries are returned. This is mock-tested,
 not qualified against actual hardware. Hardware discovery remains explicitly local
 and is not exposed as an HTTP or MCP operation.
+
+## Model Explorer
+
+The local web panel accepts caller-supplied Llama config.json and a full revision SHA, previews mapped geometry, and applies it only when requested. The stateless POST /api/developer/v1/models/import route performs no external fetch. CLI equivalents: `python -m lahl_simulation import-model metadata.json` (repo_id, revision, config) and `python -m lahl_simulation hf-config namespace/model FULL_COMMIT_SHA --allow-network` (explicit HTTPS metadata retrieval). No weights, credentials, license verification or executable code are fetched. Remote retrieval remains unqualified; the local import path has automated tests.

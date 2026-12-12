@@ -1,4 +1,4 @@
-"""Offline JSON CLI: no database, runtime execution or network calls."""
+"""Local JSON CLI; metadata retrieval requires explicit network opt-in."""
 
 import argparse
 import json
@@ -12,6 +12,8 @@ from .decisions import ConfigurationCandidates, ModelCandidates, optimize, recom
 from .discovery import discover_hardware
 from .economics import energy_cost
 from .estimator import estimate
+from .integrations import fetch_hf_llama_config
+from .metadata import MetadataImport
 from .passport import build_passport
 from .schemas import CompareRequest, SimulationRequest
 from .sdk import assess_compatibility, compare
@@ -42,8 +44,13 @@ def main(argv: list[str] | None = None) -> int:
         "optimize",
         "cost",
         "passport",
+        "import-model",
     ):
         subparsers.add_parser(command).add_argument("input", help="JSON file or - for stdin")
+    hf = subparsers.add_parser("hf-config")
+    hf.add_argument("repo_id")
+    hf.add_argument("revision")
+    hf.add_argument("--allow-network", action="store_true", required=True)
     discovery = subparsers.add_parser("discover")
     discovery.add_argument("--consent", action="store_true", required=True)
     discovery.add_argument("--graphics", action="store_true")
@@ -75,6 +82,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "cost":
             scenario = CostScenario.model_validate_json(_read(args.input))
             result = ownership_cost(scenario).model_dump(mode="json")
+        elif args.command == "import-model":
+            metadata = MetadataImport.model_validate_json(_read(args.input))
+            result = metadata.to_model().model_dump(mode="json")
+        elif args.command == "hf-config":
+            model = fetch_hf_llama_config(
+                args.repo_id, args.revision, allow_network=args.allow_network
+            )
+            result = model.model_dump(mode="json")
         elif args.command == "discover":
             result = discover_hardware(
                 consent=args.consent, include_graphics=args.graphics

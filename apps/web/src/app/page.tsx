@@ -11,6 +11,7 @@ import { ComparisonTable, ResultPanel } from "@/components/results";
 import { DeveloperPanel } from "@/components/developer-panel";
 import { GuidedDecisions } from "@/components/guided-decisions";
 import { CapabilityMap } from "@/components/capability-map";
+import { ModelExplorer } from "@/components/model-explorer";
 import { HardwarePassportPanel } from "@/components/hardware-passport";
 import { LiteracyGuide } from "@/components/literacy-guide";
 import {
@@ -148,6 +149,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <ModelExplorer disabled={pending} onApply={(value) => { setModel(value); changed(); }} />
         <form
           noValidate
           onSubmit={(event) => {

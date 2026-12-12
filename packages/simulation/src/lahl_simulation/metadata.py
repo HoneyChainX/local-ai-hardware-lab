@@ -2,7 +2,7 @@
 
 import re
 
-from .schemas import ModelArtifact, Provenance
+from .schemas import ModelArtifact, Provenance, Schema, Text
 
 HF_LLAMA_SOURCE = "https://huggingface.co/docs/transformers/v4.49.0/model_doc/llama"
 
@@ -42,3 +42,11 @@ def import_hf_llama_config(
             description="Caller-supplied Llama config and revision; artifact not verified."
         ),
     )
+
+class MetadataImport(Schema):
+    repo_id: Text
+    revision: Text
+    config: dict
+
+    def to_model(self) -> ModelArtifact:
+        return import_hf_llama_config(self.config, repo_id=self.repo_id, revision=self.revision)
