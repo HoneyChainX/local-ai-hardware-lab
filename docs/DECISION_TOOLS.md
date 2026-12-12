@@ -79,3 +79,7 @@ hardware performance or public deployment readiness.
 ## Guided decisions (unreleased)
 
 The new Guided AI decisions panel supports compatibility for a selected current computer, screening the current model and explicitly selected synthetic teaching artifacts, a two-context comparison with explicit review of constant overhead assumptions, and a blank ownership-cost form. It uses the same stateless local API; there is no automatic discovery or live catalog. Results are hidden when the corresponding inputs change. The advanced JSON panel remains available for complex candidates and independent assumptions.
+
+## AI Hardware Passport (unreleased)
+
+POST /api/developer/v1/passport with a SimulationRequest or use `python -m lahl_simulation passport request.json`. The browser panel uses an explicit selected computer and the current model/workload. The versioned summary preserves synthetic/user-supplied origins and experimental evidence. Shortfalls are the positive parts of required lower/upper bounds minus declared capacity; unknown and unused resources have null shortfalls. Readiness is workload-specific, not a universal score. No purchase recommendation, hardware scan, upload, automatic storage, or verified execution is implied. The summary omits free-form input labels, but review it before sharing. Inputs changing invalidate the displayed result.

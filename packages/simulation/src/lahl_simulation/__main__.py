@@ -12,6 +12,7 @@ from .decisions import ConfigurationCandidates, ModelCandidates, optimize, recom
 from .discovery import discover_hardware
 from .economics import energy_cost
 from .estimator import estimate
+from .passport import build_passport
 from .schemas import CompareRequest, SimulationRequest
 from .sdk import assess_compatibility, compare
 from .value import CostScenario, ownership_cost
@@ -33,7 +34,9 @@ def _read(path: str) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lahl_simulation")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    for command in ("estimate", "compare", "compatibility", "recommend", "optimize", "cost"):
+    for command in (
+        "estimate", "compare", "compatibility", "recommend", "optimize", "cost", "passport"
+    ):
         subparsers.add_parser(command).add_argument("input", help="JSON file or - for stdin")
     discovery = subparsers.add_parser("discover")
     discovery.add_argument("--consent", action="store_true", required=True)
@@ -54,6 +57,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "compatibility":
             request = SimulationRequest.model_validate_json(_read(args.input))
             result = assess_compatibility(request).model_dump(mode="json")
+        elif args.command == "passport":
+            request = SimulationRequest.model_validate_json(_read(args.input))
+            result = build_passport(request).model_dump(mode="json")
         elif args.command == "recommend":
             models = ModelCandidates.model_validate_json(_read(args.input))
             result = [item.model_dump(mode="json") for item in recommend(models)]

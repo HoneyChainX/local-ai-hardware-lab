@@ -47,4 +47,6 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 
 Each feature needs reviewed code, tests for missing/invalid inputs and boundary conditions, versioned documentation, provenance, explicit limitations and passing applicable CI. Real measurement features additionally need approved real trials and reproducible evidence. New dependencies require lockfile and license review. Release and data publication remain separate maintainer decisions.
 
-The guided decision UI adds no-JSON compatibility, model screening, context comparison and ownership-cost inputs; its tests are pending. The synthetic catalog is educational, not a live model registry.
+The guided decision UI adds no-JSON compatibility, model screening, context comparison and ownership-cost inputs; its unit and real-API browser tests passed (run 49022245043). The synthetic catalog is educational, not a live model registry.
+
+A workload-specific AI Hardware Passport now summarizes provenance, conditional readiness, independent RAM/VRAM budgets, shortfall intervals and review steps through the SDK, CLI, local API and web UI. It is not a device certification or upgrade recommendation. Verification pending.

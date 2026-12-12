@@ -9,6 +9,7 @@ from lahl_simulation.decisions import (
     optimize,
     recommend,
 )
+from lahl_simulation.passport import HardwarePassport, build_passport
 from lahl_simulation.schemas import SimulationRequest
 from lahl_simulation.sdk import CompatibilityResult, assess_compatibility
 from lahl_simulation.value import CostResult, CostScenario, ownership_cost
@@ -36,5 +37,9 @@ def create_developer_app() -> FastAPI:
     @app.post("/cost", response_model=CostResult)
     def cost(request: CostScenario):
         return ownership_cost(request)
+
+    @app.post("/passport", response_model=HardwarePassport)
+    def passport(request: SimulationRequest):
+        return build_passport(request)
 
     return app

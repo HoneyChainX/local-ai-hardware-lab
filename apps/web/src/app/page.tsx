@@ -10,6 +10,7 @@ import {
 import { ComparisonTable, ResultPanel } from "@/components/results";
 import { DeveloperPanel } from "@/components/developer-panel";
 import { GuidedDecisions } from "@/components/guided-decisions";
+import { HardwarePassportPanel } from "@/components/hardware-passport";
 import { LiteracyGuide } from "@/components/literacy-guide";
 import {
   runEstimate,
@@ -298,6 +299,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <HardwarePassportPanel model={model} workload={workload} computers={computers} />
         <GuidedDecisions model={model} workload={workload} computers={computers} />
         <DeveloperPanel model={model} workload={workload} computers={computers} />
       </main>

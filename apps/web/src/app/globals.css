@@ -590,3 +590,6 @@ footer p {
 .literacy-grid p { margin: 6px 0 0; color: var(--muted); }
 
 .guided-cost-fields { margin: 16px 0; }
+
+.passport-resource dt { color: var(--muted); font-size: 12px; }
+.passport-resource dd { margin: 0 0 10px; font-weight: 650; overflow-wrap: anywhere; }
