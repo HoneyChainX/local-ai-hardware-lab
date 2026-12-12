@@ -12,6 +12,17 @@
 <header class="mast"><div class="wrap nav"><a class="brand" href="#">RunAtlas <span>AI</span></a><nav aria-label="Main"><a href="#lab">Memory lab</a><a href="#learn">Academy</a><a href="https://github.com/HoneyChainX/runatlas-ai">GitHub</a></nav></div></header>
 <main class="wrap">
   <section class="hero"><p class="eyebrow">AI HARDWARE LITERACY · WEB PREVIEW</p><h1>Know your machine.<br><span>Know your AI.</span></h1><p>Understand what your hardware may support before you run a model or invest in an upgrade.</p><div class="actions"><a class="primary" href="#lab">Explore your hardware</a><a class="secondary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Run locally</a></div><p class="fine">Experimental analytical estimates · browser-side calculation · no model downloads or accounts</p></section>
+  <section id="profile" class="section"><p class="eyebrow">00 / KNOW</p><h2>Bring your hardware profile</h2>
+    <p>Choose a local discovery JSON or reduced Hardware Passport export. The file is read in this browser, never uploaded. Imported totals and workload summaries are unverified and do not automatically change the calculator.</p>
+    <article><label>Choose local RunAtlas JSON<input id="profile-file" type="file" accept=".json,application/json"></label>
+    <p id="profile-status" role="status">No profile selected.</p><div id="profile-result" hidden></div>
+    <div id="profile-apply" hidden><p>Enter the usable capacities yourself after reviewing the device. Blank means unknown. GPU totals are not summed; shared memory is not modeled.</p>
+    <div class="fields"><label>Reviewed usable RAM (GiB)<input id="profile-ram" type="number" min="0" step="any"></label>
+    <label>Reviewed usable dedicated VRAM (GiB)<input id="profile-gpu" type="number" min="0" step="any"></label></div>
+    <button id="apply-profile" class="primary" type="button">Apply reviewed capacities to Computer A</button></div>
+    <button id="clear-profile" class="secondary" type="button">Clear imported profile</button></article>
+    <p><a href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/DESKTOP_COMPANION.md">Get the local hardware companion</a></p>
+  </section>
   <section id="lab" class="section"><p class="eyebrow">01 / PREDICT</p><h2>Memory lab</h2><p class="notice">The initial inputs are synthetic teaching assumptions. Enter the exact artifact size, full-attention geometry, usable memory and overheads for your own hypothetical scenario. This simplified Web edition does not establish runtime compatibility, performance, GPU support or device upgradeability.</p>
     <form id="memory-form">
       <div class="grid">

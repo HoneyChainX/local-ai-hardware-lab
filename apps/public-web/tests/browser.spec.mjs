@@ -30,3 +30,25 @@ test("static public workflow stays in the browser",async({page})=>{
   expect(unexpected).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("local profile import is explicit, private and never treats total RAM as usable",async({page})=>{
+  await page.goto("/");
+  const requests=[];
+  page.on("request",r=>requests.push(r.url()));
+  const file=page.getByLabel("Choose local RunAtlas JSON");
+  const profile={os:"linux",cpu_architecture:"x86_64",os_reported_total_ram_bytes:34359738368,usable_ram_bytes:null,usable_vram_bytes:null,graphics_devices:[],graphics_status:"not_requested",evidence:"local_os_reported_unverified"};
+  await file.setInputFiles({name:"profile.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(profile))});
+  await expect(page.locator("#profile-result")).toContainText("Reported total RAM: 32 GiB");
+  const a=page.getByRole("group",{name:"Computer A — declared usable memory"});
+  await expect(a.getByLabel("RAM (GiB)",{exact:true})).toHaveValue("32");
+  await page.getByLabel("Reviewed usable RAM (GiB)",{exact:true}).fill("40");
+  await page.getByRole("button",{name:"Apply reviewed capacities to Computer A"}).click();
+  await expect(page.locator("#profile-status")).toContainText("cannot exceed");
+  await page.getByLabel("Reviewed usable RAM (GiB)",{exact:true}).fill("24");
+  await page.getByRole("button",{name:"Apply reviewed capacities to Computer A"}).click();
+  await expect(a.getByLabel("RAM (GiB)",{exact:true})).toHaveValue("24");
+  await expect(a.getByLabel("Dedicated VRAM (GiB)")).toHaveValue("");
+  await page.getByRole("button",{name:"Clear imported profile"}).click();
+  await expect(page.locator("#profile-result")).toBeHidden();
+  expect(requests).toEqual([]);
+});

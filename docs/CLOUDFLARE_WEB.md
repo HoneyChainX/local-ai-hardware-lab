@@ -27,3 +27,10 @@ Official docs: [Workers Static Assets](https://developers.cloudflare.com/workers
 ## Acceptance
 
 Run `node --test apps/public-web/tests/engine.test.mjs` from the root. Serve only the public directory on localhost for browser testing. Verify desktop/mobile, initial synthetic labels, both computer results, missing capacity, invalid ranges, stale results, local download, cost form, and security response headers on the deployed domain. No actual device scan or external API requests should occur. Record the deployed URL and commit once verified.
+
+
+## Deployment record
+
+Cloudflare API confirmed Worker `runatlas-ai`, deployment `e22532acc9c74f4089777ac86dd4b907`, source commit `00ccd0e064d624816efc909150f12a5c8685875f`, on 2026-12-12. Assigned URL: https://runatlas-ai.smartcody94.workers.dev/. The current deployment uses a small module serving the checked-in HTML/CSS/JS as embedded static response bodies with a fixed allowlist and the same security headers. This was an API upload, not Workers Builds or Wrangler Static Assets; GitHub automatic deployment is not configured. Independent external HTTP verification was unavailable. The separate static-assets configuration remains the preferred long-term path.
+
+The desktop/Web bridge is in development: local profile and reduced workload passport files are read only in the browser, with closed schema validation. Discovery totals never populate usable capacity automatically. Review and enter capacities explicitly.
