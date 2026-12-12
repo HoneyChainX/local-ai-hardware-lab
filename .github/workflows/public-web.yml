@@ -1,0 +1,25 @@
+name: Public web checks
+on:
+  pull_request:
+    paths: ['apps/public-web/**', '.github/workflows/public-web.yml']
+  push:
+    branches: [main]
+    paths: ['apps/public-web/**', '.github/workflows/public-web.yml']
+permissions:
+  contents: read
+jobs:
+  static-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test apps/public-web/tests/engine.test.mjs
+      - run: node --check apps/public-web/public/app.mjs
+      - name: Check isolated static asset configuration
+        run: |
+          node -e 'const fs=require("fs"); const cfg=JSON.parse(fs.readFileSync("apps/public-web/wrangler.jsonc")); if(cfg.main || cfg.assets.directory!=="./public") process.exit(1); const expected=["_headers","app.mjs","engine.mjs","index.html","style.css"]; if(JSON.stringify(fs.readdirSync("apps/public-web/public").sort())!==JSON.stringify(expected)) process.exit(1)'
