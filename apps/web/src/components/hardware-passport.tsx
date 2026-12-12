@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatBytes, formatRange, type Configuration, type ModelArtifact, type Workload } from "@/lib/api";
 import { createPassport, type Passport, type ResourceSummary } from "@/lib/passport";
 import { downloadPassport, passportExport } from "@/lib/passport-export";
+import { UpgradePlanner } from "./upgrade-planner";
 
 const readiness = {
   conditional_fit: "Conditional memory fit",
@@ -85,6 +86,7 @@ export function HardwarePassportPanel({ model, workload, computers }: {
               <Resource name="System RAM" value={current.ram} />
               <Resource name="GPU memory" value={current.gpu} />
             </div>
+            <UpgradePlanner key={key} passport={current} />
             <h4>Review before upgrading</h4>
             <ul>{current.review_steps.map((step, i) => <li key={i}>{step}</li>)}</ul>
             {current.missing_fields.length > 0 && <p>Missing: {current.missing_fields.join(", ")}</p>}

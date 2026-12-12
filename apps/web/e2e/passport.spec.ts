@@ -23,6 +23,10 @@ test("hardware passport reports conditional fit, shortfall and unknowns", async 
   await expect(panel.getByRole("button", { name: "Download passport JSON" })).toHaveCount(0);
   await run.click();
   await expect(panel.getByRole("heading", { name: "Memory shortfall under assumptions" })).toBeVisible();
+  await panel.getByText("Explore capacity alternatives", { exact: true }).click();
+  await panel.getByLabel("GPU memory proposed capacity (GiB)").fill("32");
+  await expect(panel.getByText("Original runtime compatibility: documented. Not requalified.")).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "Memory shortfall under assumptions" })).toBeVisible();
 
   await computer.getByLabel("Usable VRAM (GiB)").fill("12");
   await page.getByLabel("KV heads", { exact: true }).fill("");
