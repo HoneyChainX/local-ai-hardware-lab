@@ -42,9 +42,7 @@ class HardwarePassport(Schema):
     gpu: ResourceSummary
     theoretical_fit: Fit
     compatibility_status: Literal["documented", "unsupported", "unknown"]
-    readiness: Literal[
-        "conditional_fit", "memory_shortfall", "unsupported", "needs_evidence"
-    ]
+    readiness: Literal["conditional_fit", "memory_shortfall", "unsupported", "needs_evidence"]
     missing_fields: list[str]
     compatibility_reasons: list[str]
     review_steps: list[str]

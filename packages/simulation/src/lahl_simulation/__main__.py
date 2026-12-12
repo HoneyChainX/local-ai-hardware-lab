@@ -35,7 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lahl_simulation")
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in (
-        "estimate", "compare", "compatibility", "recommend", "optimize", "cost", "passport"
+        "estimate",
+        "compare",
+        "compatibility",
+        "recommend",
+        "optimize",
+        "cost",
+        "passport",
     ):
         subparsers.add_parser(command).add_argument("input", help="JSON file or - for stdin")
     discovery = subparsers.add_parser("discover")
