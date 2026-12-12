@@ -33,9 +33,7 @@ def main():
             ):
                 desktop.main()
                 root.update_idletasks()
-                buttons = {
-                    w.cget("text"): w for w in widgets(root) if isinstance(w, ttk.Button)
-                }
+                buttons = {w.cget("text"): w for w in widgets(root) if isinstance(w, ttk.Button)}
                 scan = buttons["Scan my hardware"]
                 save = buttons["Save profile"]
                 assert str(save.cget("state")) == "disabled"
