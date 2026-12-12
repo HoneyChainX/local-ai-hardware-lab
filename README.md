@@ -1,6 +1,34 @@
-# Local AI Hardware Lab
+# RunAtlas AI
 
-**Predict Before You Buy** — an experimental analytical memory budget for hypothetical local language-model configurations.
+**Know Your Machine. Know Your AI.**
+
+*Predict before you buy. Understand before you run.*
+
+RunAtlas AI (formerly Local AI Hardware Lab) is an open-source initiative for **AI hardware literacy**: understanding the relationship between models, computing resources, software, energy, and practical capability. Our first implementation is an experimental local AI memory-budgeting lab.
+
+## A new literacy for the AI age
+
+For years, digital literacy meant knowing how to use a computer. AI literacy is often framed as knowing how to use a model. We believe a third layer is becoming essential: knowing the computing resources that make AI possible.
+
+AI is not detached from the physical world. Every generated token, every context window, and every inference has a material cost in memory, computation, time, and energy. A machine is not defined by its price or its GPU name alone; its practical AI capability depends on the relationship between its resources, the workload, the model artifact, and the runtime.
+
+**AI maturity starts with hardware awareness.** The question is not simply "What can AI do?" but also "What can my machine do, under which assumptions, and at what cost?" Understanding those limits helps people make informed purchases, use existing hardware more effectively, plan upgrades, and decide when local, cloud, or hybrid computing makes sense.
+
+We call this idea **AI Hardware Literacy**. It should be accessible to students, developers, researchers, hobbyists, and organizations, not only infrastructure specialists. It is not a demand that everyone own expensive hardware: an informed person can recognize when a modest device is sufficient, when a workload must change, and when more compute is genuinely needed.
+
+### Our principles
+
+- **Know before you buy.** Start with the workload and the evidence, not a marketing label.
+- **Understand before you run.** Memory fit is not the same as compatibility, speed, or quality.
+- **Use what you have wisely.** Bigger is not automatically better; efficiency, privacy, access, and cost matter.
+- **Measure before you claim.** Separate theoretical estimates, actual observations, and validated predictions. Unknowns are meaningful results.
+- **Keep knowledge open.** Make methods inspectable, assumptions visible, and participation accessible, with privacy and consent built in.
+
+Our long-term vision is an atlas of practical AI capability: tools to understand hardware, compare models and configurations, evaluate operating costs, and learn from reproducible measurements. This is a direction, not a claim that those capabilities are already complete.
+
+Read the [manifesto](docs/AI_HARDWARE_LITERACY.md) and [brand direction](docs/brand/README.md).
+
+## Current implementation and evidence
 
 MVP v0.1 (estimator v0.1.1) includes a Next.js/TypeScript UI, typed FastAPI endpoints, a standalone deterministic Python estimator, and PostgreSQL input/prediction snapshots. No GPU, inference runtime, or model download is needed to develop it.
 
