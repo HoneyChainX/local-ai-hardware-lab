@@ -10,6 +10,10 @@ The first **product release v0.1.0 is being prepared, not published**. It includ
 
 Community Benchmark Agent v0.2 now includes the **M2 local CPU llama.cpp adapter** (development version 0.2.0a2), built on M1's one-use consent, private plans, closed reports, preview, and atomic export. It implements native throughput counters, token-event TTFT, sampled root RSS, startup-to-ready, and a hard-deadline process guardian for explicitly supplied local files. **Implementation and automated tests are available; real llama.cpp/model/device qualification is pending.** Native model-load timing is unavailable, effective settings are partial, and uploads remain disabled. The default offline/M1 adapter still returns `not_run`; execution requires `--adapter llama-cpp` and explicit terminal approval. See the [quick start](agents/benchmark/README.md), [M2 prerequisites and qualification steps](docs/BENCHMARK_AGENT_M2.md), and [roadmap](docs/BENCHMARK_AGENT_V0.2_ROADMAP.md). This unreleased work is separate from product v0.1.0.
 
+## Community and impact
+
+See the [contribution guide](CONTRIBUTING.md) for reproducible first tasks and the [impact and evidence roadmap](docs/IMPACT_AND_EVIDENCE.md) for project maturity, measurable outcomes, and remaining qualification gates.
+
 ## Run locally
 
 For maintainers without local Linux hardware, an [opt-in GitHub Actions qualification path](docs/M2_ACTIONS_QUALIFICATION.md) is prepared. It is disabled by default, requires two explicit maintainer actions, pins the official model/source and bounds resources. Observations are discarded by default; [M2.1 private evidence](docs/M2_1_PRIVATE_EVIDENCE.md) adds a separately approved, one-day sanitized artifact in a private repository. Agent uploads and community submission remain disabled. No real qualification run has been dispatched.
