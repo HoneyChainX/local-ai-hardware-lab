@@ -8,6 +8,7 @@ import {
   WorkloadEditor,
 } from "@/components/editors";
 import { ComparisonTable, ResultPanel } from "@/components/results";
+import { DeveloperPanel } from "@/components/developer-panel";
 import {
   runEstimate,
   type Configuration,
@@ -294,6 +295,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <DeveloperPanel model={model} workload={workload} computers={computers} />
       </main>
       <footer>
         <span>Local AI Hardware Lab</span>

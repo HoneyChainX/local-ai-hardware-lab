@@ -554,3 +554,16 @@ footer p {
     width: 100%;
   }
 }
+
+.developer-panel { margin-top: 38px; }
+.developer-json-label { margin: 16px 0; }
+.developer-json-label textarea {
+  width: 100%; min-width: 0; resize: vertical; padding: 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+  color: var(--ink); font: 12px/1.6 monospace;
+}
+.developer-json-label textarea:focus-visible { outline: 3px solid #518a6d; }
+.developer-result { margin-top: 20px; overflow-wrap: anywhere; }
+.developer-evidence, .developer-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.developer-row h4 { margin: 0 0 8px; }
+.developer-result pre { max-width: 100%; overflow: auto; font-size: 12px; }

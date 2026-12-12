@@ -69,4 +69,4 @@ python -m lahl_simulation cost cost.json
 
 The decimal representation is bounded to 12 fractional places, including trailing
 zeroes. Invalid inputs return a validation error instead of an arithmetic failure.
-The main Next.js application is not yet integrated with these routes.
+The main Next.js application now includes an advanced Developer decision tools panel. It loads an explicit snapshot or blank cost template into an editable JSON request, then submits only when requested. It validates responses and displays decision reasons, frontier groups or cost; no server persistence or verified performance claim. The panel is an initial advanced interface, not a guided model catalog.
