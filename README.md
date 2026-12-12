@@ -1,6 +1,60 @@
-# Local AI Hardware Lab
+<p align="center">
+  <img src="docs/brand/RunAtlas%20AI_%20Know%20Your%20Machine.png" alt="RunAtlas AI — Know Your Machine. Know Your AI." width="100%">
+</p>
 
-**Predict Before You Buy** — an experimental analytical memory budget for hypothetical local language-model configurations.
+<h1 align="center">RunAtlas AI</h1>
+
+<p align="center"><strong>Know Your Machine. Know Your AI.</strong></p>
+<p align="center">Predict before you buy. Understand before you run.</p>
+
+<p align="center">
+  <a href="#run-locally">Get started</a> ·
+  <a href="#what-you-can-do-today">Features</a> ·
+  <a href="docs/AI_HARDWARE_LITERACY.md">Manifesto</a> ·
+  <a href="docs/INSTALLATION.md">Documentation</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
+
+RunAtlas AI is an open-source initiative for **AI Hardware Literacy**. It helps you understand the relationship between local AI workloads, hardware capacity, runtime compatibility and resource requirements — before you invest in a new machine or attempt to run a model.
+
+## What you can do today
+
+| Capability | Current status |
+| --- | --- |
+| Estimate RAM and VRAM requirements | Experimental analytical memory budgets with explicit assumptions |
+| Compare computers | Compare the same declared model and workload on 2–10 configurations |
+| Understand compatibility | Documented, unknown or unsupported; independent of theoretical memory fit |
+| Inspect model memory | Weight placement, context, KV cache, concurrency and overhead ranges |
+| Reproduce estimates | Standalone Python engine, typed local API and saved input snapshots |
+| Collect local benchmark observations | CPU adapter implemented; real-device qualification pending; uploads disabled |
+
+**Evidence matters:** no verified benchmarks, calibrated predictions, or accuracy claims are available. Starter examples are synthetic. The first product release is not yet published. The application is local-only.
+
+**Developers:** a broader SDK, decision tools, runtime integrations, hardware discovery, cost analysis and MCP integration are being developed separately. See [developer platform PR #11](https://github.com/HoneyChainX/runatlas-ai/pull/11) for the current development scope; these features are not part of the main-branch release baseline.
+
+## A new literacy for the AI age
+
+For years, digital literacy meant knowing how to use a computer. AI literacy is often framed as knowing how to use a model. We believe a third layer is becoming essential: knowing the computing resources that make AI possible.
+
+AI is not detached from the physical world. Every generated token, every context window, and every inference has a material cost in memory, computation, time, and energy. A machine is not defined by its price or its GPU name alone; its practical AI capability depends on the relationship between its resources, the workload, the model artifact, and the runtime.
+
+**AI maturity starts with hardware awareness.** The question is not simply "What can AI do?" but also "What can my machine do, under which assumptions, and at what cost?" Understanding those limits helps people make informed purchases, use existing hardware more effectively, plan upgrades, and decide when local, cloud, or hybrid computing makes sense.
+
+We call this idea **AI Hardware Literacy**. It should be accessible to students, developers, researchers, hobbyists, and organizations, not only infrastructure specialists. It is not a demand that everyone own expensive hardware: an informed person can recognize when a modest device is sufficient, when a workload must change, and when more compute is genuinely needed.
+
+### Our principles
+
+- **Know before you buy.** Start with the workload and the evidence, not a marketing label.
+- **Understand before you run.** Memory fit is not the same as compatibility, speed, or quality.
+- **Use what you have wisely.** Bigger is not automatically better; efficiency, privacy, access, and cost matter.
+- **Measure before you claim.** Separate theoretical estimates, actual observations, and validated predictions. Unknowns are meaningful results.
+- **Keep knowledge open.** Make methods inspectable, assumptions visible, and participation accessible, with privacy and consent built in.
+
+Our long-term vision is an atlas of practical AI capability: tools to understand hardware, compare models and configurations, evaluate operating costs, and learn from reproducible measurements. This is a direction, not a claim that those capabilities are already complete.
+
+Read the [manifesto](docs/AI_HARDWARE_LITERACY.md) and [brand direction](docs/brand/README.md).
+
+## Current implementation and evidence
 
 MVP v0.1 (estimator v0.1.1) includes a Next.js/TypeScript UI, typed FastAPI endpoints, a standalone deterministic Python estimator, and PostgreSQL input/prediction snapshots. No GPU, inference runtime, or model download is needed to develop it.
 
@@ -129,6 +183,31 @@ Still missing: Metal/unified/shared-memory modeling, other runtime/version/devic
 The [technical and scientific review of PR #2](docs/PR_2_REVIEW.md) records findings, reproducible regressions, fixes, and remaining limits.
 
 The original [MVP specification](docs/MVP_SPEC.md), [architecture](docs/ARCHITECTURE.md), and [task 001](docs/CODEX_TASK_001.md) remain the product baseline.
+
+## Product vision
+
+Our longer-term goal is an open atlas of practical AI capability, bringing model planning, hardware awareness, resource estimates, cost and reproducible measurements together.
+
+<details>
+<summary>Explore the future interface concept</summary>
+
+**Illustration only — not an application screenshot.** All fit scores, throughput, latency, and energy figures shown are fictional design examples, not measured results or validated predictions. Some features are not implemented.
+
+![RunAtlas AI future interface concept](docs/brand/runatlas_ai_hardware_intelligence_platform.png)
+
+</details>
+
+<details>
+<summary>AI Hardware Literacy manifesto poster</summary>
+
+<p align="center">
+  <img src="docs/brand/runatlas_ai_know_your_machine.png" alt="AI Hardware Literacy manifesto poster" width="480">
+</p>
+
+</details>
+
+[Visual identity and artwork gallery](docs/brand/README.md).
+
 
 ## License
 
