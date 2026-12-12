@@ -32,6 +32,10 @@ RunAtlas AI is an open-source initiative for **AI Hardware Literacy**. It helps 
 
 **Developer-platform candidate:** see the [local beta guide](docs/LOCAL_BETA.md), [acceptance checklist](docs/RELEASE_READINESS.md), [decision tools](docs/DECISION_TOOLS.md), and [integrations](docs/DEVELOPER_INTEGRATIONS.md). The proposed local beta adds guided decisions, a workload passport, capacity alternatives, model metadata inspection, an academy, a capability map, and developer CLI/API tools. This branch is a candidate, not a published release. MCP is a preview; benchmark qualification and public data remain separate gates.
 
+## Web preview and local edition
+
+The independent [Cloudflare Web preview](docs/CLOUDFLARE_WEB.md) is designed for static hosting: browser-side memory budgeting, two-computer comparison, cost and learning. It is not the full local application, and no public URL is confirmed yet. The local edition keeps detailed compatibility and developer tools on your own machine.
+
 ## Quick start — local beta candidate
 
 Follow the [local beta guide](docs/LOCAL_BETA.md) to prepare a clean local installation. No GPU or model weights are required. Use the reviewed commit (or release tag once published); never expose the unauthenticated local service to the public Internet.

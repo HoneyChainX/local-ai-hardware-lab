@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="RunAtlas AI: learn what your machine can support with experimental local AI memory budgeting.">
+  <title>RunAtlas AI — Know Your Machine</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap nav"><a class="brand" href="#">RunAtlas <span>AI</span></a><nav aria-label="Main"><a href="#lab">Memory lab</a><a href="#learn">Academy</a><a href="https://github.com/HoneyChainX/runatlas-ai">GitHub</a></nav></div></header>
+<main class="wrap">
+  <section class="hero"><p class="eyebrow">AI HARDWARE LITERACY · WEB PREVIEW</p><h1>Know your machine.<br><span>Know your AI.</span></h1><p>Understand what your hardware may support before you run a model or invest in an upgrade.</p><div class="actions"><a class="primary" href="#lab">Explore your hardware</a><a class="secondary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Run locally</a></div><p class="fine">Experimental analytical estimates · browser-side calculation · no model downloads or accounts</p></section>
+  <section id="lab" class="section"><p class="eyebrow">01 / PREDICT</p><h2>Memory lab</h2><p class="notice">The initial inputs are synthetic teaching assumptions. Enter the exact artifact size, full-attention geometry, usable memory and overheads for your own hypothetical scenario. This simplified Web edition does not establish runtime compatibility, performance, GPU support or device upgradeability.</p>
+    <form id="memory-form">
+      <div class="grid">
+        <fieldset><legend>Model and workload</legend><div class="fields">
+          <label>Artifact size (GiB)<input required name="artifact" type="number" min="0.0001" step="any" value="4"></label>
+          <label>Layers<input required name="layers" type="number" min="1" max="256" value="32"></label>
+          <label>KV heads<input required name="heads" type="number" min="1" max="256" value="8"></label>
+          <label>Head dimension<input required name="dimension" type="number" min="1" max="1024" value="128"></label>
+          <label>Context tokens per request<input required name="context" type="number" min="1" max="1000000" value="4096"></label>
+          <label>Concurrent requests<input required name="slots" type="number" min="1" max="256" value="1"></label>
+          <label>KV data type<select name="dtype"><option value="2">f16 / bf16</option><option value="4">f32</option></select></label>
+          <label>KV allocation<select name="policy"><option value="padded">llama.cpp v0.8.0 padding scenario</option><option value="baseline">Unpadded analytical baseline</option></select></label>
+        </div></fieldset>
+        <fieldset><legend>Allocation and assumptions</legend><div class="fields">
+          <label>Weight placement<select name="weights"><option value="gpu">All GPU</option><option value="cpu">All CPU</option><option value="split">Hypothetical split</option></select></label>
+          <label>GPU weights if split (GiB)<input required name="split" type="number" min="0" step="any" value="0"></label>
+          <label>KV placement<select name="kv"><option value="gpu">GPU</option><option value="cpu">CPU</option></select></label>
+          <label>RAM overhead lower (GiB)<input required name="ramLow" type="number" min="0" step="any" value="2.75"></label>
+          <label>RAM overhead upper (GiB)<input required name="ramHigh" type="number" min="0" step="any" value="3.5"></label>
+          <label>GPU overhead lower (GiB)<input required name="gpuLow" type="number" min="0" step="any" value="1.5"></label>
+          <label>GPU overhead upper (GiB)<input required name="gpuHigh" type="number" min="0" step="any" value="2.5"></label>
+        </div><p class="fine">Overhead includes process/compute buffers, runtime reservations and headroom. Split placement is hypothetical; shared memory is not modeled.</p></fieldset>
+        <fieldset><legend>Computer A — declared usable memory</legend><div class="fields">
+          <label>RAM (GiB)<input name="aRam" type="number" min="0" step="any" value="32"></label>
+          <label>Dedicated VRAM (GiB)<input name="aGpu" type="number" min="0" step="any" value="12"></label>
+        </div></fieldset>
+        <fieldset><legend>Computer B — declared usable memory</legend><div class="fields">
+          <label>RAM (GiB)<input name="bRam" type="number" min="0" step="any" value="16"></label>
+          <label>Dedicated VRAM (GiB)<input name="bGpu" type="number" min="0" step="any" value="6"></label>
+        </div></fieldset>
+      </div><p class="fine">Leave a capacity blank if unknown. Do not treat advertised total memory as currently usable memory.</p>
+      <div class="actions"><button class="primary" type="submit">Compare memory budgets</button><button class="secondary" type="reset">Restore synthetic example</button></div>
+    </form>
+    <p id="memory-status" role="status"></p><div id="memory-result" hidden></div>
+    <button id="export" class="secondary" type="button" hidden>Download local workload summary</button>
+  </section>
+  <section id="cost" class="section"><p class="eyebrow">02 / ECONOMIZE</p><h2>Ownership cost</h2><p>Enter your assumptions; no live price, tariff, exchange rate or actual power measurement is used.</p>
+    <form id="cost-form"><fieldset><legend>Cost scenario</legend><div class="fields">
+      <label>Purchase price<input name="purchase" required type="number" min="0" step="any"></label>
+      <label>Average system watts<input name="watts" required type="number" min="0" step="any"></label>
+      <label>Total operating hours<input name="hours" required type="number" min="0" step="any"></label>
+      <label>Electricity price per kWh<input name="rate" required type="number" min="0" step="any"></label>
+      <label>Currency code<input name="currency" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="USD"></label>
+    </div></fieldset><button class="primary" type="submit">Calculate cost</button></form><p id="cost-result" role="status"></p><p class="fine">Excludes maintenance, financing and resale; approximate browser arithmetic, not a performance-per-price comparison.</p>
+  </section>
+  <section id="learn" class="section"><p class="eyebrow">03 / LEARN</p><h2>Hardware literacy academy</h2><div class="grid">
+    <article><h3>Memory is not speed</h3><p>Fitting the weights and cache is not proof of execution, throughput or model quality.</p><details><summary>Check: does fitting in VRAM verify compatibility?</summary><p>No. Drivers, builds, runtime support and placement require separate evidence.</p></details></article>
+    <article><h3>Context has a cost</h3><p>Full-attention KV memory grows with context, layers, KV heads and concurrent requests.</p><details><summary>Check: what happens when KV geometry is unknown?</summary><p>Keep the estimate unknown until metadata is available.</p></details></article>
+    <article><h3>Use what you have wisely</h3><p>Understand trade-offs before buying hardware; a smaller model or workload may be sufficient.</p></article>
+    <article><h3>Measure before you claim</h3><p>Synthetic examples demonstrate the method, not measured real-device performance.</p></article>
+    </div><p><a href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/AI_HARDWARE_LITERACY.md">Read the bilingual manifesto</a></p>
+  </section>
+  <section class="section"><p class="eyebrow">04 / GO LOCAL</p><h2>More control on your own machine</h2><p>The full RunAtlas local web application includes the Python estimator, detailed compatibility rules, passport, guided decisions, optional hardware discovery and local developer tools. Real benchmark qualification is pending. The public Web preview is a separate, limited browser-only edition.</p><a class="primary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Local installation guide</a></section>
+</main><footer class="wrap"><p>RunAtlas AI · Apache-2.0 · Experimental · <a href="https://github.com/HoneyChainX/runatlas-ai">Open source</a></p><p class="fine">Calculations stay in this browser; the static host may process normal website access metadata. No analytics, persistence, automatic scans or uploads are implemented by this application.</p></footer>
+<noscript>Enable JavaScript to use the local browser calculators.</noscript>
+</body></html>
