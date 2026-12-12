@@ -34,7 +34,7 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 - P03: pure arithmetic helper and CLI, tests and documentation; no power sensor or UI is implemented.
 - P04: explicit public pinned config retrieval and Llama mapping implemented; live retrieval, license and artifact verification remain pending.
 - P05: opt-in loopback version/health probes implemented; actual runtime qualification pending.
-- P06: opt-in coarse OS/architecture/total RAM discovery implemented; GPU and usable capacity remain unknown; cross-platform qualification pending.
+- P06: opt-in coarse OS/architecture/total RAM discovery, optional Linux graphics vendor and AMD driver-reported totals, and local CLI implemented; usable capacity and cross-platform graphics qualification pending.
 - P07: bounded model memory-fit screening exposed through SDK, CLI and stateless local API; no quality ranking.
 - P08: explicit candidate memory/context Pareto analysis with reasons exposed through SDK, CLI and stateless local API; automatic candidate generation and runtime mapping pending.
 - P09: optional stdio MCP wrapper and offline tool functions implemented; transport dependencies and protocol testing pending.

@@ -1,4 +1,4 @@
-"""Offline JSON CLI: no database, runtime execution, discovery or network calls."""
+"""Offline JSON CLI: no database, runtime execution or network calls."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .decisions import ConfigurationCandidates, ModelCandidates, optimize, recommend
+from .discovery import discover_hardware
 from .economics import energy_cost
 from .estimator import estimate
 from .schemas import CompareRequest, SimulationRequest
@@ -34,6 +35,9 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
     for command in ("estimate", "compare", "compatibility", "recommend", "optimize", "cost"):
         subparsers.add_parser(command).add_argument("input", help="JSON file or - for stdin")
+    discovery = subparsers.add_parser("discover")
+    discovery.add_argument("--consent", action="store_true", required=True)
+    discovery.add_argument("--graphics", action="store_true")
     energy = subparsers.add_parser("energy")
     energy.add_argument("--watts", required=True)
     energy.add_argument("--hours", required=True)
@@ -59,6 +63,10 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "cost":
             scenario = CostScenario.model_validate_json(_read(args.input))
             result = ownership_cost(scenario).model_dump(mode="json")
+        elif args.command == "discover":
+            result = discover_hardware(
+                consent=args.consent, include_graphics=args.graphics
+            ).model_dump(mode="json")
         else:
             cost = energy_cost(
                 average_watts=Decimal(args.watts),

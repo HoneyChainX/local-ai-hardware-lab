@@ -38,3 +38,20 @@ Returns a coarse OS label, normalized CPU architecture and OS-reported total phy
 ## Verification
 
 Unit tests use mocked metadata and OS responses. No live network request, actual local runtime, or cross-platform hardware qualification is established by these tests. The benchmark agent's separate scientific and privacy gates remain unchanged.
+
+## Optional Linux graphics discovery
+
+```sh
+python -m lahl_simulation discover --consent --graphics
+```
+
+Without --graphics, no graphics provider runs. The Linux provider inspects DRM
+card entries and returns coarse vendor categories (NVIDIA, AMD, Intel, other).
+If the AMD kernel driver exposes mem_info_vram_total, that reported total is
+included; it is not usable VRAM or a claim about dedicated memory. NVIDIA/Intel
+totals, model names, driver versions and Windows/macOS graphics providers are not
+implemented. A missing entry is not evidence of no GPU. No device IDs, paths,
+serials or hostnames are returned, no external executable is invoked, and no
+results are uploaded. At most 16 entries are returned. This is mock-tested,
+not qualified against actual hardware. Hardware discovery remains explicitly local
+and is not exposed as an HTTP or MCP operation.
