@@ -1,5 +1,4 @@
 import pytest
-
 from lahl_simulation.desktop import save_profile
 from lahl_simulation.discovery import HardwareDiscovery
 
