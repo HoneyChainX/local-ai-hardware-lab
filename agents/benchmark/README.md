@@ -33,3 +33,11 @@ uv run --no-sync lahl-benchmark run --adapter llama-cpp --executable /trusted/ll
 ```
 
 M2 displays/requires fresh terminal consent, then uses three fresh CPU processes by default, one thread, fixed workload, hard startup/request/session deadlines, and owned-group cleanup. It reports actual native processing/decode rates, instrumented TTFT where available, sampled root RSS, startup-to-ready, observed settings, and explicit unavailable values. **Native model-load duration and unexposed effective batch/thread/offload fields remain null**; startup is not relabeled model-load time. No upload is enabled, and no public model identity or dataset is created. See the [M2 verification record](../../docs/BENCHMARK_AGENT_M2_VERIFICATION.md).
+
+## Local report explorer (preview)
+
+```sh
+uv run lahl-benchmark explore --consent report-a.json report-b.json
+```
+
+Explicitly selects up to 100 local report files on POSIX systems. Reports are validated using existing secure file I/O, deduplicated in an ephemeral in-memory index, and summarized as counts by protocol, outcome and evidence. No report IDs, file paths, raw observations, public comparisons, network request or persistent index is emitted. Invalid reports abort the command without partial output. This is not a public benchmark database or real-performance ranking.

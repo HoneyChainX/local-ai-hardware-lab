@@ -24,7 +24,7 @@ The release target is a reproducible local educational and analytical tool, not 
 - Real CPU qualification: resolve the M2.2 producer-counter mismatch and complete the existing explicit approval protocol with actual runtime/model/hardware evidence.
 - GPU/runtime expansion: qualify each supported backend/device/driver and workload separately. Shared memory and multi-GPU are not currently modeled.
 - Model discovery: live metadata and license/artifact validation; no automatic downloads.
-- Benchmark explorer: validated, consent-bound report ingestion, quarantine, retention and publication; no public data before approval. Local ephemeral counts are not an empirical dataset.
+- Benchmark explorer: validated, consent-bound report ingestion, quarantine, retention and publication; no public data before approval. The local explorer now exposes ephemeral report counts; these are not an empirical dataset.
 - Performance and price-to-performance: comparable qualified workloads, independent holdouts, error analysis, calibration and transparent price observations.
 - Public deployment: authentication, authorization, tenancy, quotas, data deletion/retention, service security and operations review. Never expose the current local endpoints publicly.
 

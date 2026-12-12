@@ -9,9 +9,7 @@ from mcp.client.stdio import stdio_client
 
 
 async def main():
-    params = StdioServerParameters(
-        command=sys.executable, args=["-m", "tools.mcp_server.server"]
-    )
+    params = StdioServerParameters(command=sys.executable, args=["-m", "tools.mcp_server.server"])
     async with asyncio.timeout(30):
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:

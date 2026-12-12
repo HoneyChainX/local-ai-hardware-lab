@@ -58,3 +58,5 @@ Capacity-only upgrade exploration implemented in the passport panel, with indepe
 The learning guide now includes four interactive self-check exercises, and the capability map compares up to ten declared computers against the current exact model/workload through the stateless passport API. New browser verification pending. No universal readiness rating, real hardware measurement, or account tracking is introduced.
 
 Release candidate scope, install steps, evidence and publication gates are consolidated in [RELEASE_READINESS.md](RELEASE_READINESS.md). Do not interpret passing software checks as qualification of physical GPUs or actual model execution.
+
+Local benchmark explorer CLI added for explicit bounded report selection and aggregate counts. Public ingestion/qualification gates remain unchanged.
