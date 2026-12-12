@@ -30,10 +30,12 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 ## Current branch scope and verification
 
 - P01: CLI and SDK comparison implementation, documentation and tests; package publication is not part of this branch.
-- P02: stateless compatibility SDK and separate local HTTP API implemented; new CI verification pending.
+- P02: stateless compatibility SDK and separate local HTTP API implemented; previous branch CI passed.
 - P03: pure arithmetic helper and CLI, tests and documentation; no power sensor or UI is implemented.
-- P04: offline mapping of caller-supplied Llama config implemented; remote retrieval, license and artifact verification remain pending.
-- P05–P11: planned, not implemented.
+- P04: explicit public pinned config retrieval and Llama mapping implemented; live retrieval, license and artifact verification remain pending.
+- P05: opt-in loopback version/health probes implemented; actual runtime qualification pending.
+- P06: opt-in coarse OS/architecture/total RAM discovery implemented; GPU and usable capacity remain unknown; cross-platform qualification pending.
+- P07–P11: planned, not implemented.
 - Run existing CI and a standalone install smoke check; inspect results before merge. This branch does not start real benchmarks, download models, enable uploads, alter settings, or publish releases.
 
 ## Definition of done
