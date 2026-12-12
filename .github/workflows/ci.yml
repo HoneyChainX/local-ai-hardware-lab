@@ -103,3 +103,34 @@ jobs:
       - run: uv run alembic -c services/api/alembic.ini upgrade head
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  discovery-platforms:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - run: uv python install 3.12
+      - run: uv sync --frozen --package lahl-simulation --no-editable --no-dev
+      - run: uv run --no-sync python -c "from lahl_simulation.discovery import discover_hardware; p = discover_hardware(consent=True); assert p.os in ('linux', 'windows', 'darwin'); assert p.usable_ram_bytes is None and p.usable_vram_bytes is None; assert p.graphics_status == 'not_requested'"
+  mcp-protocol-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - run: uv python install 3.12
+      - name: Isolated synthetic local MCP protocol smoke
+        run: uv run --isolated --no-project --python 3.12 --with ./packages/simulation --with-requirements tools/mcp_server/requirements.txt python -m tools.mcp_server.smoke

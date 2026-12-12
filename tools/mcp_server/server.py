@@ -12,7 +12,7 @@ from mcp.server.fastmcp import FastMCP
 
 
 def create_server() -> FastMCP:
-    server = FastMCP("Local AI Hardware Lab")
+    server = FastMCP("RunAtlas AI")
     for tool in (
         memory_estimate,
         compare_hardware,

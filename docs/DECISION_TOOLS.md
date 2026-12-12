@@ -25,7 +25,15 @@ python -m pip install ./packages/simulation -r tools/mcp_server/requirements.txt
 python -m tools.mcp_server.server
 ```
 
-Configure an MCP client to launch that interpreter/module locally. Requests use typed schemas; responses may contain input labels and configuration data, so review the client's privacy settings. No public network transport is provided. The wrapper is a development prototype; dependency locking, actual SDK installation and protocol integration tests remain outstanding. The core tool functions have automated tests, which do not establish transport compatibility.
+Configure an MCP client to launch that interpreter/module locally. Requests use typed schemas; responses may contain input labels and configuration data, so review the client's privacy settings. No public network transport is provided. The wrapper is a development prototype. The direct v1 SDK version is pinned and a separate synthetic stdio protocol smoke is configured in CI; transitive dependency locking and review remain outstanding. Do not expose it on a network. The core tool functions have automated tests; consult the new protocol smoke result for transport evidence.
+
+To exercise the local transport using the [MCP Python SDK v1](https://py.sdk.modelcontextprotocol.io/v1/), run the protocol smoke from the repository root after reviewing dependencies:
+
+```sh
+uv run --isolated --no-project --python 3.12 --with ./packages/simulation --with-requirements tools/mcp_server/requirements.txt python -m tools.mcp_server.smoke
+```
+
+The test lists the six tools, runs synthetic cost arithmetic, and checks rejection of invalid input. It does not integrate with any specific AI application or qualify real hardware.
 
 ## Public benchmark database
 

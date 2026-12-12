@@ -48,6 +48,8 @@ def create_developer_app() -> FastAPI:
         try:
             return request.to_model()
         except ValueError:
-            raise HTTPException(status_code=422, detail="Invalid or unsupported metadata.") from None
+            raise HTTPException(
+                status_code=422, detail="Invalid or unsupported metadata."
+            ) from None
 
     return app

@@ -31,13 +31,13 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 
 - P01: CLI and SDK comparison implementation, documentation and tests; package publication is not part of this branch.
 - P02: stateless compatibility SDK and separate local HTTP API implemented; previous branch CI passed.
-- P03: pure arithmetic helper and CLI, tests and documentation; no power sensor or UI is implemented.
+- P03: pure arithmetic helper and CLI, tests and documentation; cost UI is implemented; no power sensor is implemented.
 - P04: explicit public pinned config retrieval and Llama mapping implemented; live retrieval, license and artifact verification remain pending.
 - P05: opt-in loopback version/health probes implemented; actual runtime qualification pending.
 - P06: opt-in coarse OS/architecture/total RAM discovery, optional Linux graphics vendor and AMD driver-reported totals, and local CLI implemented; usable capacity and cross-platform graphics qualification pending.
 - P07: bounded model memory-fit screening exposed through SDK, CLI and stateless local API; no quality ranking.
 - P08: explicit candidate memory/context Pareto analysis with reasons exposed through SDK, CLI and stateless local API; automatic candidate generation and runtime mapping pending.
-- P09: optional stdio MCP wrapper and offline tool functions implemented; transport dependencies and protocol testing pending.
+- P09: optional stdio MCP wrapper and offline tool functions implemented; direct transport dependency pinned and synthetic stdio protocol smoke added; transitive lock, client qualification and final CI pending.
 - P10: private in-memory report index and validation foundation implemented; public ingestion and publication remain gated by M2–M7; no qualified dataset exists.
 - P11: dated purchase and electricity cost arithmetic exposed through SDK, CLI and stateless local API; throughput ratio unavailable pending comparable qualified measurements.
 - Advanced web panel for compatibility, model screening, configuration frontier and cost implemented. CI passed at 2f324fc109340c4fd8de98db5907cb177ff4f08b (run 49012520024). RunAtlas identity and an educational literacy guide are now added; their verification is pending.
@@ -56,3 +56,5 @@ Passport export adds a reduced, versioned local JSON summary, preview, explicit 
 Capacity-only upgrade exploration implemented in the passport panel, with independent shortfall arithmetic, no compatibility promotion and tests. Verification pending.
 
 The learning guide now includes four interactive self-check exercises, and the capability map compares up to ten declared computers against the current exact model/workload through the stateless passport API. New browser verification pending. No universal readiness rating, real hardware measurement, or account tracking is introduced.
+
+Release candidate scope, install steps, evidence and publication gates are consolidated in [RELEASE_READINESS.md](RELEASE_READINESS.md). Do not interpret passing software checks as qualification of physical GPUs or actual model execution.
