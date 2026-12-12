@@ -593,3 +593,6 @@ footer p {
 
 .passport-resource dt { color: var(--muted); font-size: 12px; }
 .passport-resource dd { margin: 0 0 10px; font-weight: 650; overflow-wrap: anywhere; }
+
+.academy-question { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.academy-question legend { font-weight: 650; }

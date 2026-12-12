@@ -1,5 +1,7 @@
 /** Educational explanations, not device detection or runtime recommendations. */
 
+import { Academy } from "./academy";
+
 const concepts = [
   {
     title: "RAM and VRAM",
@@ -43,6 +45,7 @@ export function LiteracyGuide() {
           </div>
         ))}
       </div>
+      <Academy />
     </details>
   );
 }

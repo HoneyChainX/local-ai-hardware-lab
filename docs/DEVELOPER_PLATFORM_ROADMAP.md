@@ -54,3 +54,5 @@ A workload-specific AI Hardware Passport now summarizes provenance, conditional 
 Passport export adds a reduced, versioned local JSON summary, preview, explicit download and stale-result protection. Automated verification pending.
 
 Capacity-only upgrade exploration implemented in the passport panel, with independent shortfall arithmetic, no compatibility promotion and tests. Verification pending.
+
+The learning guide now includes four interactive self-check exercises, and the capability map compares up to ten declared computers against the current exact model/workload through the stateless passport API. New browser verification pending. No universal readiness rating, real hardware measurement, or account tracking is introduced.
