@@ -1,0 +1,40 @@
+# Developer platform roadmap
+
+Scope: all eleven product extensions. This roadmap supplements the existing [benchmark roadmap](BENCHMARK_AGENT_V0.2_ROADMAP.md), not replaces it. The initial development branch adds a standalone CLI, stateless comparison helper and energy-cost arithmetic. No new runtime compatibility, measured performance, public dataset or release is established by this change.
+
+## Architecture and dependencies
+
+Keep the deterministic estimator independent of network, database, GPU and inference runtimes. Build optional adapters above it; never mix imported claims, analytical estimates and empirical observations. Use versioned, typed contracts and explicit unknowns. Existing API, immutable prediction snapshots and scientific boundaries stay intact.
+
+| ID | Deliverable | Implementation and acceptance gate | Dependencies |
+| --- | --- | --- | --- |
+| P01 | Python SDK and CLI | Install simulation package independently; public typed requests/results; JSON stdin/file CLI; golden parity with estimate; test wheel in isolated Python 3.12 environment; publish only after release approval | Existing estimator |
+| P02 | Compatibility API | Reuse compatibility reasons and source references; expose separate versioned read-only/stateless contract; schema and HTTP boundary tests; do not equate documented compatibility with actual execution | P01 |
+| P03 | Energy and operating cost | Explicit average system watts, runtime hours, tariff and currency; decimal arithmetic, no invented power or tariff; separately label measured vs assumed inputs in future UI | P01 |
+| P04 | Hugging Face integration | Optional, explicitly invoked metadata-only client; revision pinning, schema mapping, license/provenance and missing-field handling; no automatic model downloads; bounded responses, timeouts and mocked tests | P01, P02 |
+| P05 | Ollama and llama.cpp adapters | Explicitly selected local endpoint or artifact; read-only metadata first; pinned versions and capabilities; no automatic execution/download; real qualification per benchmark roadmap | P01, P02 |
+| P06 | Hardware discovery | Explicit local invocation, preview and minimal coarse metadata; Linux/Windows/macOS providers, no serials/hostnames or implicit network; distinguish installed and usable capacity; unsupported fields remain unknown | P01 |
+| P07 | Model recommendation | Filter supplied candidates by memory fit, compatibility and workload requirements; explain exclusions/unknowns; quality and performance require independently sourced evidence; no unsupported ranking | P02, P04, P06 |
+| P08 | Configuration optimizer | Bounded candidate generation over user-approved context, placement and artifact options; validate every candidate; return Pareto alternatives with assumptions; never infer that arbitrary byte splits are deployable | P02, P05, P07 |
+| P09 | MCP server | Optional separately packaged local stdio tools for estimate, compare and cost; schema validation and bounded inputs; no shell, model download, benchmark execution or automatic network access; protocol and security tests | P01, P02, P03 |
+| P10 | Open benchmark database | Complete M2 qualification, then platform providers; reviewed consent-bound upload, separate quarantine service, validation events, publication approval, retention policy; no synthetic public data; independent validation holdouts | Existing M2–M7 roadmap |
+| P11 | Price-to-performance | User-supplied dated prices and currency first; comparable observed throughput from the same workload/protocol, then transparent ratios and energy costs; omit ratios when evidence is absent; no shopping or automatic purchases | P03, P10 |
+
+## Delivery sequence
+
+1. Foundation: P01, P02, P03. Add stateless SDK comparison and CLI, explicit energy arithmetic, tests and an isolated install check before release.
+2. Metadata and adapters: P04–P06. Keep remote access opt-in, versioned, bounded and mockable. Record provenance and support gaps.
+3. Decision tools: P07–P09. Explain every result, preserve unknowns and test deterministic behavior and security boundaries.
+4. Empirical ecosystem: P10–P11. Do not skip approval, qualification, privacy or scientific gates; publish real evidence only when eligible.
+
+## Current branch scope and verification
+
+- P01: CLI and SDK comparison implementation, documentation and tests; package publication is not part of this branch.
+- P02: SDK-level compatibility information via existing estimate results; new HTTP endpoint is not implemented.
+- P03: pure arithmetic helper and CLI, tests and documentation; no power sensor or UI is implemented.
+- P04–P11: planned, not implemented.
+- Run existing CI and a standalone install smoke check; inspect results before merge. This branch does not start real benchmarks, download models, enable uploads, alter settings, or publish releases.
+
+## Definition of done
+
+Each feature needs reviewed code, tests for missing/invalid inputs and boundary conditions, versioned documentation, provenance, explicit limitations and passing applicable CI. Real measurement features additionally need approved real trials and reproducible evidence. New dependencies require lockfile and license review. Release and data publication remain separate maintainer decisions.
