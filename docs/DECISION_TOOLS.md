@@ -30,3 +30,15 @@ Configure an MCP client to launch that interpreter/module locally. Requests use 
 ## Public benchmark database
 
 The existing M2–M7 roadmap remains the authority. No public ingestion, publication, or database of qualified measurements exists. Existing local reports have withheld model identity and are comparison-ineligible; do not use them for public rankings.
+
+### Private local report index (pre-ingestion foundation)
+
+The standalone benchmark agent now includes an in-memory SQLite index in
+`lahl_benchmark.local_index.LocalReportIndex`. A caller must explicitly supply exported
+report bytes and consent for each import. Existing closed report validation is reused;
+test-only and malformed reports are rejected. Identical canonical reports are idempotent,
+and conflicting reuse of a run ID is rejected. Only summary metadata and a private
+canonical digest are retained in memory; counts exclude raw observations and IDs.
+Closing the index discards all data. There is no automatic import, persistent storage,
+HTTP endpoint, public upload, qualification or promotion. This intentionally does not
+fulfill the public benchmark database acceptance gate.

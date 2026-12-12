@@ -38,7 +38,7 @@ Keep the deterministic estimator independent of network, database, GPU and infer
 - P07: bounded model memory-fit screening implemented; no quality ranking.
 - P08: explicit candidate memory/context Pareto analysis implemented; automatic candidate generation and runtime mapping pending.
 - P09: optional stdio MCP wrapper and offline tool functions implemented; transport dependencies and protocol testing pending.
-- P10: public benchmark ingestion and publication remain gated by M2–M7; no qualified dataset exists.
+- P10: private in-memory report index and validation foundation implemented; public ingestion and publication remain gated by M2–M7; no qualified dataset exists.
 - P11: dated purchase and electricity cost arithmetic implemented; throughput ratio unavailable pending comparable qualified measurements.
 - Run existing CI and a standalone install smoke check; inspect results before merge. This branch does not start real benchmarks, download models, enable uploads, alter settings, or publish releases.
 
