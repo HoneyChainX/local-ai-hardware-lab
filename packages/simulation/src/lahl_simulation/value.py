@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal, localcontext
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .economics import energy_cost
 from .schemas import Schema
@@ -17,6 +17,15 @@ class CostScenario(Schema):
     average_watts: Annotated[Decimal, Field(ge=0, le=100_000, decimal_places=12)]
     hours: Annotated[Decimal, Field(ge=0, le=1_000_000, decimal_places=12)]
     tariff_per_kwh: Annotated[Decimal, Field(ge=0, le=100_000, decimal_places=12)]
+
+    @field_validator("purchase_price", "average_watts", "hours", "tariff_per_kwh")
+    @classmethod
+    def bound_decimal_representation(cls, value: Decimal) -> Decimal:
+        # Reject excessively precise representations, including trailing zeroes,
+        # before arithmetic so valid HTTP inputs cannot trigger a server error.
+        if value.as_tuple().exponent < -12:
+            raise ValueError("at most 12 decimal places are supported")
+        return value
 
 
 class CostResult(Schema):

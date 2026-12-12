@@ -42,3 +42,31 @@ canonical digest are retained in memory; counts exclude raw observations and IDs
 Closing the index discards all data. There is no automatic import, persistent storage,
 HTTP endpoint, public upload, qualification or promotion. This intentionally does not
 fulfill the public benchmark database acceptance gate.
+
+## Local developer API and CLI
+
+With the existing local API running, interactive OpenAPI documentation at
+`http://127.0.0.1:8000/api/developer/v1/docs` exposes POST operations:
+
+| Path under /api/developer/v1 | Input |
+| --- | --- |
+| /compatibility | SimulationRequest |
+| /models/recommend | ModelCandidates |
+| /configurations/optimize | ConfigurationCandidates |
+| /cost | CostScenario |
+
+All routes remain stateless, under the parent local HTTP request boundary, and
+have no access to network retrieval or execution. Optimization now includes a
+compatibility assessment per candidate and an explicit experimental label.
+
+Equivalent JSON file or stdin commands:
+```sh
+python -m lahl_simulation compatibility request.json
+python -m lahl_simulation recommend models.json
+python -m lahl_simulation optimize configurations.json
+python -m lahl_simulation cost cost.json
+```
+
+The decimal representation is bounded to 12 fractional places, including trailing
+zeroes. Invalid inputs return a validation error instead of an arithmetic failure.
+The main Next.js application is not yet integrated with these routes.

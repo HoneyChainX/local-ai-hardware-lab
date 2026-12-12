@@ -61,6 +61,8 @@ class ConfigurationDecision(Schema):
     fit_state: str
     comparison_group: int
     pareto_candidate: bool = False
+    evidence: Literal["experimental"] = "experimental"
+    assessment: CompatibilityResult
 
 
 def _group(request: SimulationRequest) -> tuple:
@@ -97,6 +99,13 @@ def optimize(request: ConfigurationCandidates) -> list[ConfigurationDecision]:
                 ram_required_upper=None if ram is None else ram.upper,
                 fit_state=result.fit_state,
                 comparison_group=group,
+                assessment=CompatibilityResult(
+                    estimator_version=result.estimator_version,
+                    compatibility=result.compatibility,
+                    theoretical_fit=result.theoretical_fit,
+                    fit_state=result.fit_state,
+                    missing_fields=result.missing_fields,
+                ),
             )
         )
 

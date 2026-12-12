@@ -8,10 +8,12 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .decisions import ConfigurationCandidates, ModelCandidates, optimize, recommend
 from .economics import energy_cost
 from .estimator import estimate
 from .schemas import CompareRequest, SimulationRequest
-from .sdk import compare
+from .sdk import assess_compatibility, compare
+from .value import CostScenario, ownership_cost
 
 MAX_JSON_BYTES = 256 * 1024
 
@@ -30,7 +32,7 @@ def _read(path: str) -> bytes:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m lahl_simulation")
     subparsers = parser.add_subparsers(dest="command", required=True)
-    for command in ("estimate", "compare"):
+    for command in ("estimate", "compare", "compatibility", "recommend", "optimize", "cost"):
         subparsers.add_parser(command).add_argument("input", help="JSON file or - for stdin")
     energy = subparsers.add_parser("energy")
     energy.add_argument("--watts", required=True)
@@ -45,6 +47,18 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "compare":
             comparison = CompareRequest.model_validate_json(_read(args.input))
             result = [item.model_dump(mode="json") for item in compare(comparison)]
+        elif args.command == "compatibility":
+            request = SimulationRequest.model_validate_json(_read(args.input))
+            result = assess_compatibility(request).model_dump(mode="json")
+        elif args.command == "recommend":
+            models = ModelCandidates.model_validate_json(_read(args.input))
+            result = [item.model_dump(mode="json") for item in recommend(models)]
+        elif args.command == "optimize":
+            configurations = ConfigurationCandidates.model_validate_json(_read(args.input))
+            result = [item.model_dump(mode="json") for item in optimize(configurations)]
+        elif args.command == "cost":
+            scenario = CostScenario.model_validate_json(_read(args.input))
+            result = ownership_cost(scenario).model_dump(mode="json")
         else:
             cost = energy_cost(
                 average_watts=Decimal(args.watts),
