@@ -9,6 +9,7 @@ import {
 } from "@/components/editors";
 import { ComparisonTable, ResultPanel } from "@/components/results";
 import { DeveloperPanel } from "@/components/developer-panel";
+import { LiteracyGuide } from "@/components/literacy-guide";
 import {
   runEstimate,
   type Configuration,
@@ -98,22 +99,22 @@ export default function Home() {
     <>
       <header className="masthead">
         <a className="wordmark" href="/">
-          LOCAL AI <span>HARDWARE LAB</span>
+          RunAtlas <span>AI</span>
         </a>
         <span className="version">MVP 0.1 · Experimental</span>
       </header>
       <main>
         <section className="hero">
-          <p className="eyebrow">Predict before you buy</p>
+          <p className="eyebrow">AI Hardware Literacy</p>
           <h1>
-            A clearer picture of
+            Know your machine.
             <br />
-            your model’s memory.
+            Know your AI.
           </h1>
           <p className="lede">
-            Explore a hypothetical computer, budget weights and KV cache, and
-            compare the same workload across machines. See every assumption
-            behind the estimate.
+            Predict before you buy. Understand before you run. Explore how your
+            hardware, model and workload interact through transparent memory
+            budgets and conditional compatibility assessments.
           </p>
           <div className="principles">
             <span>Separate GPU &amp; RAM budgets</span>
@@ -128,6 +129,7 @@ export default function Home() {
           accuracy claims. Requests are saved to your configured PostgreSQL
           database.
         </aside>
+        <LiteracyGuide />
         <section className="examples" aria-label="Synthetic examples">
           <span>Load a synthetic example</span>
           <div>
@@ -298,7 +300,7 @@ export default function Home() {
         <DeveloperPanel model={model} workload={workload} computers={computers} />
       </main>
       <footer>
-        <span>Local AI Hardware Lab</span>
+        <span>RunAtlas AI · AI Hardware Literacy</span>
         <p>
           Experimental analytical estimates. Independent empirical validation is
           still needed.

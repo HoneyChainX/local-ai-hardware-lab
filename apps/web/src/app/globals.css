@@ -567,3 +567,24 @@ footer p {
 .developer-evidence, .developer-row { padding: 12px 0; border-top: 1px solid var(--line); }
 .developer-row h4 { margin: 0 0 8px; }
 .developer-result pre { max-width: 100%; overflow: auto; font-size: 12px; }
+
+/* Public RunAtlas identity: keep forms readable on the existing light surface. */
+.masthead { background: #0b1413; }
+.wordmark { letter-spacing: -0.03em; font-size: 23px; }
+.wordmark span { color: #8affb2; }
+.literacy-guide { margin: 26px 0; }
+.literacy-guide > summary { color: var(--green); font-size: 15px; }
+.literacy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.literacy-grid > div {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.literacy-grid h3 { font-size: 14px; }
+.literacy-grid p { margin: 6px 0 0; color: var(--muted); }
