@@ -1,0 +1,68 @@
+name: Windows desktop executable preview
+on:
+  pull_request:
+    paths: ['packages/simulation/**', 'tools/desktop_preview/**', '.github/workflows/desktop-windows.yml', 'docs/DESKTOP_COMPANION.md', 'uv.lock']
+  push:
+    branches: [main]
+    paths: ['packages/simulation/**', 'tools/desktop_preview/**', '.github/workflows/desktop-windows.yml', 'docs/DESKTOP_COMPANION.md', 'uv.lock']
+permissions:
+  contents: read
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.12.23'
+      - name: Restore locked simulation dependencies
+        shell: pwsh
+        run: |
+          uv sync --frozen --package lahl-simulation --no-dev --no-editable --python "$env:pythonLocation\python.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install pinned packaging tool in the disposable build environment
+        shell: pwsh
+        run: |
+          uv pip install --python .venv/Scripts/python.exe "pyinstaller==6.22.3"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .venv/Scripts/python.exe -c "import struct, tkinter; assert struct.calcsize('P') == 8"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build portable folder with executable (no admin or installer)
+        shell: pwsh
+        run: |
+          .venv/Scripts/python.exe -m PyInstaller --noconfirm --clean --onedir --windowed --noupx --name RunAtlas-Desktop --distpath "$env:RUNNER_TEMP/runatlas-dist" --workpath "$env:RUNNER_TEMP/runatlas-build" --specpath "$env:RUNNER_TEMP" tools/desktop_preview/entry.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test packaged executable and native Tk consent flow
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP "runatlas-dist/RunAtlas-Desktop/RunAtlas-Desktop.exe"
+          $process = Start-Process -FilePath $exe -ArgumentList "--self-test" -PassThru
+          if (-not $process.WaitForExit(60000)) { $process.Kill(); throw "Executable smoke timed out" }
+          if ($process.ExitCode -ne 0) { throw "Executable smoke failed: $($process.ExitCode)" }
+          .venv/Scripts/python.exe tools/desktop_preview/smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record checksums and build metadata
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP "runatlas-dist/RunAtlas-Desktop"
+          Copy-Item LICENSE,docs/DESKTOP_COMPANION.md -Destination $folder
+          uv pip freeze --python .venv/Scripts/python.exe | Set-Content -Encoding utf8 (Join-Path $folder "build-dependencies.txt")
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "Git revision: $env:GITHUB_SHA" | Set-Content -Encoding utf8 (Join-Path $folder "build-revision.txt")
+          Get-ChildItem -LiteralPath $folder -File -Recurse | Sort-Object FullName | ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.FullName.Substring($folder.Length + 1).Replace('\','/'))"
+          } | Set-Content -Encoding utf8 (Join-Path $folder "SHA256SUMS.txt")
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runatlas-windows-x64-unsigned-preview
+          path: ${{ runner.temp }}/runatlas-dist/RunAtlas-Desktop/
+          if-no-files-found: error
+          retention-days: 14
