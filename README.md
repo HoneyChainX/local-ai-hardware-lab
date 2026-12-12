@@ -1,7 +1,7 @@
 # RunAtlas AI
 
 <p align="center">
-  <img src="docs/brand/runatlas_ai_brand_identity_board.png" alt="RunAtlas AI visual identity — clarity, capability, future-readiness" width="720">
+  <img src="docs/brand/RunAtlas AI_ Know Your Machine.png" alt="RunAtlas AI visual identity — clarity, capability, future-readiness" width="720">
 </p>
 
 **Know Your Machine. Know Your AI.**
