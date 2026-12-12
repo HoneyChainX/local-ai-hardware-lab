@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("hardware passport reports conditional fit, shortfall and unknowns", async ({ page }) => {
   await page.goto("/");
@@ -7,9 +8,19 @@ test("hardware passport reports conditional fit, shortfall and unknowns", async 
   await run.click();
   await expect(panel.getByRole("heading", { name: "Conditional memory fit" })).toBeVisible();
   await expect(panel.getByText("Experimental · Not saved · Execution not verified")).toBeVisible();
+  await panel.getByText("Preview local export", { exact: true }).click();
+  const downloadPromise = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download passport JSON" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("runatlas-hardware-passport.json");
+  const data = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(data.verified_execution).toBe(false);
+  expect(data.hardware_origin).toBe("synthetic");
+  expect(data.compatibility_reasons).toBeUndefined();
   const computer = page.getByRole("region", { name: "Computer 1", exact: true });
   await computer.getByLabel("Usable VRAM (GiB)").fill("0.125");
   await expect(panel.getByText("Inputs changed. Generate a new passport.")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Download passport JSON" })).toHaveCount(0);
   await run.click();
   await expect(panel.getByRole("heading", { name: "Memory shortfall under assumptions" })).toBeVisible();
 

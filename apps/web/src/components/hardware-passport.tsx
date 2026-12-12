@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatBytes, formatRange, type Configuration, type ModelArtifact, type Workload } from "@/lib/api";
 import { createPassport, type Passport, type ResourceSummary } from "@/lib/passport";
+import { downloadPassport, passportExport } from "@/lib/passport-export";
 
 const readiness = {
   conditional_fit: "Conditional memory fit",
@@ -36,13 +37,14 @@ export function HardwarePassportPanel({ model, workload, computers }: {
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<{ key: string; data: Passport } | null>(null);
   const [pending, setPending] = useState(false);
+  const [exportError, setExportError] = useState(false);
   const [error, setError] = useState(false);
   const configuration = computers[index];
   const request = { configuration, model, workload };
   const key = JSON.stringify(request);
   async function run() {
     if (!configuration || pending) return;
-    setPending(true); setResult(null); setError(false);
+    setPending(true); setResult(null); setError(false); setExportError(false);
     try {
       setResult({ key, data: await createPassport(request) });
     } catch {
@@ -86,6 +88,17 @@ export function HardwarePassportPanel({ model, workload, computers }: {
             <h4>Review before upgrading</h4>
             <ul>{current.review_steps.map((step, i) => <li key={i}>{step}</li>)}</ul>
             {current.missing_fields.length > 0 && <p>Missing: {current.missing_fields.join(", ")}</p>}
+            <details>
+              <summary>Preview local export</summary>
+              <p className="hint">Review before sharing. Capacity and workload metadata remain
+                included. Labels and free-form reasons are omitted. No upload occurs.</p>
+              <pre>{JSON.stringify(passportExport(current), null, 2)}</pre>
+              <button type="button" onClick={() => {
+                setExportError(false);
+                try { downloadPassport(current); } catch { setExportError(true); }
+              }}>Download passport JSON</button>
+              {exportError && <p role="alert">Could not prepare the local download.</p>}
+            </details>
             <details><summary>Passport data and compatibility reasons</summary>
               <pre>{JSON.stringify(current, null, 2)}</pre>
             </details>
