@@ -1,0 +1,32 @@
+# Decision tools (unreleased)
+
+These tools use the existing experimental estimator. They do not run models, prove model quality, predict speed, or verify runtime execution.
+
+## Model candidate screening
+
+Use lahl_simulation.decisions.ModelCandidates with one explicit configuration, workload and 1–32 model artifacts. Call recommend(request). Results retain input order. A conditional candidate has documented compatibility and fits under the supplied memory assumptions; excluded means unsupported or known over budget; needs_evidence preserves unknowns; invalid means the combination failed validation. No quality ranking.
+
+## Configuration optimization
+
+Use ConfigurationCandidates with 1–32 explicitly supplied complete SimulationRequests. Call optimize(request). Supply separate context, placement, artifact and overhead assumptions for each scenario; no hidden defaults or synthetic artifact sizes. Results group by identical artifact, hardware, runtime and other workload constraints. Within each group, eligible candidates form a Pareto frontier maximizing context and minimizing upper RAM/VRAM budgets. Different quantizations are not compared as equivalent quality. Unknown, borderline and unsupported options never enter the frontier. This is a memory trade-off, not a runtime configuration generator or speed optimizer.
+
+## Cost
+
+Use lahl_simulation.value.CostScenario and ownership_cost. Provide dated purchase price, currency, average system watts, operating hours and tariff. The result is purchase plus electricity for the period, excluding maintenance, financing, tax, resale and other costs. Price-to-performance is explicitly null until comparable qualified observations exist. No exchange rates or prices are fetched.
+
+## Optional MCP development server
+
+The stdio wrapper registers six offline functions from lahl_simulation.agent_tools: memory_estimate, compare_hardware, compatibility, model_candidates, configuration_candidates and cost_scenario. No discovery, shell, HTTP calls, uploads or benchmarking are exposed. The core workspace has no MCP dependency.
+
+In a separate Python 3.12 virtual environment, install the local simulation package and the optional transport requirements after reviewing the dependencies:
+
+```sh
+python -m pip install ./packages/simulation -r tools/mcp_server/requirements.txt
+python -m tools.mcp_server.server
+```
+
+Configure an MCP client to launch that interpreter/module locally. Requests use typed schemas; responses may contain input labels and configuration data, so review the client's privacy settings. No public network transport is provided. The wrapper is a development prototype; dependency locking, actual SDK installation and protocol integration tests remain outstanding. The core tool functions have automated tests, which do not establish transport compatibility.
+
+## Public benchmark database
+
+The existing M2–M7 roadmap remains the authority. No public ingestion, publication, or database of qualified measurements exists. Existing local reports have withheld model identity and are comparison-ineligible; do not use them for public rankings.
