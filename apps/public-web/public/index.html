@@ -9,12 +9,24 @@
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-<header class="mast"><div class="wrap nav"><a class="brand" href="#">RunAtlas <span>AI</span></a><nav aria-label="Main"><a href="#lab">Memory lab</a><a href="#learn">Academy</a><a href="https://github.com/HoneyChainX/runatlas-ai">GitHub</a></nav></div></header>
-<main class="wrap">
-  <section class="hero"><p class="eyebrow">AI HARDWARE LITERACY · WEB PREVIEW</p><h1>Know your machine.<br><span>Know your AI.</span></h1><p>Understand what your hardware may support before you run a model or invest in an upgrade.</p><div class="actions"><a class="primary" href="#lab">Explore your hardware</a><a class="secondary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Run locally</a></div><p class="fine">Experimental analytical estimates · browser-side calculation · no model downloads or accounts</p></section>
-  <section id="profile" class="section"><p class="eyebrow">00 / KNOW</p><h2>Bring your hardware profile</h2>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="wrap nav"><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">R<span>↗</span></span>RunAtlas <span>AI</span></a><div class="header-actions"><span class="privacy-label"><span class="dot"></span> Browser-only</span><button id="theme-toggle" class="secondary compact" type="button" aria-pressed="false">Light theme</button><a class="secondary compact" href="https://github.com/HoneyChainX/runatlas-ai">GitHub ↗</a></div></div></header>
+<div class="workspace wrap">
+<aside class="sidebar"><nav aria-label="Main"><p class="nav-label">WORKSPACE</p><a href="#overview" aria-current="location"><span aria-hidden="true">01</span> Overview</a><a href="#profile"><span aria-hidden="true">02</span> Hardware profile</a><a href="#lab"><span aria-hidden="true">03</span> Memory lab</a><a href="#results"><span aria-hidden="true">04</span> Results</a><a href="#cost"><span aria-hidden="true">05</span> Ownership cost</a><p class="nav-label">RESOURCES</p><a href="#learn"><span aria-hidden="true">06</span> Academy</a><a href="#desktop"><span aria-hidden="true">07</span> Desktop</a><a href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/AI_HARDWARE_LITERACY.md"><span aria-hidden="true">↗</span> Manifesto</a></nav><div class="sidebar-note"><span class="dot"></span> Web preview<p>Experimental estimates, not measured performance.</p></div></aside>
+<main id="main">
+  <section id="overview" class="hero">
+    <div class="hero-copy"><p class="eyebrow">RUNATLAS / AI HARDWARE INTELLIGENCE</p><h1>Know your machine.<br><span>Know your AI.</span></h1><p class="hero-lede">Understand what your hardware may support before you run a model or invest in an upgrade.</p><div class="actions"><a class="primary" href="#lab">Start an analysis →</a><a class="secondary" href="#profile">Import your hardware</a></div><p class="fine">No account. No model download. Your inputs stay in the browser.</p></div>
+    <div class="hero-visual" aria-label="Analytical workflow"><div class="visual-top"><span>RUNATLAS / WORKFLOW</span><span class="dot"></span></div><div class="chip-diagram" aria-hidden="true"><span class="chip-line"></span><div class="chip"><span>RA</span><small>AI COMPUTE</small></div><span class="chip-line"></span></div><div class="visual-path"><span>Hardware</span><span>→</span><span>Model</span><span>→</span><span>Decision</span></div><p>Memory fit ≠ runtime compatibility ≠ measured speed.</p></div>
+  </section>
+  <section class="overview-metrics" aria-label="Workspace overview">
+    <article><span class="metric-label">HARDWARE SOURCE</span><strong id="overview-profile">Not imported</strong><p>Manual inputs or local report</p></article>
+    <article><span class="metric-label">ANALYSIS STATUS</span><strong id="overview-analysis">Not calculated</strong><p>Two-computer memory comparison</p></article>
+    <article><span class="metric-label">EVIDENCE LEVEL</span><strong>Experimental</strong><p>No verified execution</p></article>
+    <article><span class="metric-label">DATA HANDLING</span><strong>Browser-only</strong><p>No application upload</p></article>
+  </section>
+  <section id="profile" class="section"><p class="eyebrow">01 / KNOW</p><h2>Bring your hardware profile</h2>
     <p>Choose a local discovery JSON or reduced Hardware Passport export. The file is read in this browser, never uploaded. Imported totals and workload summaries are unverified and do not automatically change the calculator.</p>
-    <article><label>Choose local RunAtlas JSON<input id="profile-file" type="file" accept=".json,application/json"></label>
+    <article class="import-card"><div class="import-intro"><span class="tool-icon" aria-hidden="true">↓</span><div><h3>Import a local report</h3><p class="fine">JSON · up to 64 KiB · manual selection</p></div></div><label>Choose local RunAtlas JSON<input id="profile-file" type="file" accept=".json,application/json"></label>
     <p id="profile-status" role="status">No profile selected.</p><div id="profile-result" hidden></div>
     <div id="profile-apply" hidden><p>Enter the usable capacities yourself after reviewing the device. Blank means unknown. GPU totals are not summed; shared memory is not modeled.</p>
     <div class="fields"><label>Reviewed usable RAM (GiB)<input id="profile-ram" type="number" min="0" step="any"></label>
@@ -23,7 +35,8 @@
     <button id="clear-profile" class="secondary" type="button">Clear imported profile</button></article>
     <p><a href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/DESKTOP_COMPANION.md">Get the local hardware companion</a></p>
   </section>
-  <section id="lab" class="section"><p class="eyebrow">01 / PREDICT</p><h2>Memory lab</h2><p class="notice">The initial inputs are synthetic teaching assumptions. Enter the exact artifact size, full-attention geometry, usable memory and overheads for your own hypothetical scenario. This simplified Web edition does not establish runtime compatibility, performance, GPU support or device upgradeability.</p>
+  <section id="lab" class="section"><p class="eyebrow">02 / PREDICT</p><h2>Memory lab</h2><p class="notice">The initial inputs are synthetic teaching assumptions. Enter the exact artifact size, full-attention geometry, usable memory and overheads for your own hypothetical scenario. This simplified Web edition does not establish runtime compatibility, performance, GPU support or device upgradeability.</p>
+    <div class="scenario-toolbar"><div><h3>Explore a teaching scenario</h3><p class="fine">Presets change model and workload assumptions only; device capacities stay unchanged.</p></div><div class="actions"><button type="button" class="secondary compact" data-preset="compact">Compact · 4 GiB</button><button type="button" class="secondary compact" data-preset="long">Long context · 16K</button><button type="button" class="secondary compact" data-preset="large">Larger · 12 GiB</button></div></div>
     <form id="memory-form">
       <div class="grid">
         <fieldset><legend>Model and workload</legend><div class="fields">
@@ -56,26 +69,27 @@
       </div><p class="fine">Leave a capacity blank if unknown. Do not treat advertised total memory as currently usable memory.</p>
       <div class="actions"><button class="primary" type="submit">Compare memory budgets</button><button class="secondary" type="reset">Restore synthetic example</button></div>
     </form>
-    <p id="memory-status" role="status"></p><div id="memory-result" hidden></div>
+    </section>
+  <section id="results" class="section"><p class="eyebrow">03 / COMPARE</p><h2>Analysis results</h2><p id="memory-status" role="status" class="status-line">Run a memory comparison to see the results here.</p><div id="memory-result" class="results-grid" hidden></div>
     <button id="export" class="secondary" type="button" hidden>Download local workload summary</button>
   </section>
-  <section id="cost" class="section"><p class="eyebrow">02 / ECONOMIZE</p><h2>Ownership cost</h2><p>Enter your assumptions; no live price, tariff, exchange rate or actual power measurement is used.</p>
+  <section id="cost" class="section"><p class="eyebrow">04 / ECONOMIZE</p><h2>Ownership cost</h2><p>Enter your assumptions; no live price, tariff, exchange rate or actual power measurement is used.</p>
     <form id="cost-form"><fieldset><legend>Cost scenario</legend><div class="fields">
       <label>Purchase price<input name="purchase" required type="number" min="0" step="any"></label>
       <label>Average system watts<input name="watts" required type="number" min="0" step="any"></label>
       <label>Total operating hours<input name="hours" required type="number" min="0" step="any"></label>
       <label>Electricity price per kWh<input name="rate" required type="number" min="0" step="any"></label>
       <label>Currency code<input name="currency" required pattern="[A-Za-z]{3}" maxlength="3" placeholder="USD"></label>
-    </div></fieldset><button class="primary" type="submit">Calculate cost</button></form><p id="cost-result" role="status"></p><p class="fine">Excludes maintenance, financing and resale; approximate browser arithmetic, not a performance-per-price comparison.</p>
+    </div></fieldset><button class="primary" type="submit">Calculate cost</button></form><p id="cost-result" role="status" class="status-line"></p><div id="cost-cards" class="cost-grid" hidden></div><p class="fine">Excludes maintenance, financing and resale; approximate browser arithmetic, not a performance-per-price comparison.</p>
   </section>
-  <section id="learn" class="section"><p class="eyebrow">03 / LEARN</p><h2>Hardware literacy academy</h2><div class="grid">
+  <section id="learn" class="section"><p class="eyebrow">05 / LEARN</p><h2>Hardware literacy academy</h2><div class="grid">
     <article><h3>Memory is not speed</h3><p>Fitting the weights and cache is not proof of execution, throughput or model quality.</p><details><summary>Check: does fitting in VRAM verify compatibility?</summary><p>No. Drivers, builds, runtime support and placement require separate evidence.</p></details></article>
     <article><h3>Context has a cost</h3><p>Full-attention KV memory grows with context, layers, KV heads and concurrent requests.</p><details><summary>Check: what happens when KV geometry is unknown?</summary><p>Keep the estimate unknown until metadata is available.</p></details></article>
     <article><h3>Use what you have wisely</h3><p>Understand trade-offs before buying hardware; a smaller model or workload may be sufficient.</p></article>
     <article><h3>Measure before you claim</h3><p>Synthetic examples demonstrate the method, not measured real-device performance.</p></article>
     </div><p><a href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/AI_HARDWARE_LITERACY.md">Read the bilingual manifesto</a></p>
   </section>
-  <section class="section"><p class="eyebrow">04 / GO LOCAL</p><h2>More control on your own machine</h2><p>The full RunAtlas local web application includes the Python estimator, detailed compatibility rules, passport, guided decisions, optional hardware discovery and local developer tools. Real benchmark qualification is pending. The public Web preview is a separate, limited browser-only edition.</p><a class="primary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Local installation guide</a></section>
-</main><footer class="wrap"><p>RunAtlas AI · Apache-2.0 · Experimental · <a href="https://github.com/HoneyChainX/runatlas-ai">Open source</a></p><p class="fine">Calculations stay in this browser; the static host may process normal website access metadata. No analytics, persistence, automatic scans or uploads are implemented by this application.</p></footer>
+  <section id="desktop" class="section"><p class="eyebrow">06 / GO LOCAL</p><h2>More control on your own machine</h2><p>The full RunAtlas local web application includes the Python estimator, detailed compatibility rules, passport, guided decisions, optional hardware discovery and local developer tools. Real benchmark qualification is pending. The public Web preview is a separate, limited browser-only edition.</p><a class="primary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/LOCAL_BETA.md">Local installation guide</a> <a class="secondary" href="https://github.com/HoneyChainX/runatlas-ai/blob/main/docs/DESKTOP_COMPANION.md">Desktop companion</a></section>
+</main></div><footer class="wrap"><p>RunAtlas AI · Apache-2.0 · Experimental · <a href="https://github.com/HoneyChainX/runatlas-ai">Open source</a></p><p class="fine">Calculations stay in this browser; the static host may process normal website access metadata. No analytics, persistence, automatic scans or uploads are implemented by this application.</p></footer>
 <noscript>Enable JavaScript to use the local browser calculators.</noscript>
 </body></html>

@@ -117,16 +117,27 @@ export function inspectLocalReport(value) {
       readiness:choice(value.readiness,["conditional_fit","memory_shortfall","unsupported","needs_evidence"]),
       ram:resource(value.ram), gpu:resource(value.gpu)};
   }
-  exactKeys(value,["os","cpu_architecture","os_reported_total_ram_bytes","usable_ram_bytes","usable_vram_bytes","graphics_devices","graphics_status","evidence"]);
+  const keys=["os","cpu_architecture","os_reported_total_ram_bytes","usable_ram_bytes","usable_vram_bytes","graphics_devices","graphics_status","evidence"];
+  if (value && Object.hasOwn(value,"cpu_model")) keys.push("cpu_model");
+  exactKeys(value,keys);
+  const modelName = name => {
+    if (name == null) return null;
+    if (typeof name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 ._()+,@/-]{0,119}$/.test(name)) throw new Error("Invalid model label.");
+    return name;
+  };
   if (value.evidence !== "local_os_reported_unverified" || value.usable_ram_bytes !== null ||
       value.usable_vram_bytes !== null || !Array.isArray(value.graphics_devices) || value.graphics_devices.length > 16) throw new Error("Unexpected discovery report.");
   return {kind:"hardware",os:choice(value.os,["linux","windows","darwin",null]),
     architecture:choice(value.cpu_architecture,["x86_64","x86","aarch64",null]),
-    totalRam:reportedBytes(value.os_reported_total_ram_bytes),
+    cpuModel:modelName(value.cpu_model), totalRam:reportedBytes(value.os_reported_total_ram_bytes),
     graphicsStatus:choice(value.graphics_status,["not_requested","unavailable","partial"]),
     graphics:value.graphics_devices.map(g=>{
-      exactKeys(g,["vendor","reported_vram_total_bytes","evidence"]);
-      if(g.evidence!=="linux_sysfs_unverified") throw new Error("Unexpected graphics evidence.");
-      return {vendor:choice(g.vendor,["nvidia","amd","intel","other"]),total:reportedBytes(g.reported_vram_total_bytes)};
+      const fields=["vendor","reported_vram_total_bytes","evidence"];
+      if(g && Object.hasOwn(g,"model")) fields.push("model");
+      exactKeys(g,fields);
+      if(!((g.evidence==="linux_sysfs_unverified" && value.os==="linux") ||
+        (g.evidence==="windows_registry_unverified" && value.os==="windows" && g.reported_vram_total_bytes===null))) throw new Error("Unexpected graphics evidence.");
+      return {vendor:choice(g.vendor,["nvidia","amd","intel","other"]),total:reportedBytes(g.reported_vram_total_bytes),
+        model:modelName(g.model), evidence:g.evidence};
     })};
 }

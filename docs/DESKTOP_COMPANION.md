@@ -11,7 +11,7 @@ uv sync --frozen --package lahl-simulation --no-dev
 uv run --no-sync python -m lahl_simulation.desktop
 ```
 
-Use Scan my hardware, review the consent prompt and result, then Save profile to a new JSON file. The utility does not overwrite existing files. Optional Linux graphics discovery returns vendor categories and AMD driver-reported total VRAM if available. Windows/macOS graphics remain unknown; OS and CPU architecture and total RAM are coarse OS reports, not independently verified.
+Use Scan my hardware, review the consent prompt and result, then Save profile to a new JSON file. The utility does not overwrite existing files. Optional Linux graphics discovery returns vendor categories and AMD driver-reported total VRAM if available. Windows additionally reads the CPU model and, only if graphics is selected, PCI display-class driver registry entries (vendor and model label). Entries may be stale and are not an active-device inventory. Windows VRAM and macOS graphics remain unknown; OS and CPU architecture and total RAM are coarse OS reports, not independently verified.
 
 CLI-only alternative (no GUI dependency):
 
@@ -36,3 +36,5 @@ The Desktop preview distribution workflow builds the simulation wheel, verifies 
 ## Windows x64 portable executable preview
 
 The Windows desktop executable preview workflow packages the companion with PyInstaller 6.22.3 in a disposable Windows x64 build environment. It creates a portable directory containing RunAtlas-Desktop.exe and its runtime files, not a single-file installer. After a successful run, the Actions artifact includes the complete directory, build dependency inventory, Git revision and file SHA-256 hashes. Keep the directory intact after extraction. The packaged synthetic self-test opens and closes Tk and checks a synthetic profile round trip; a separate native Tk test exercises consent and local export using mocked discovery. Neither test scans real hardware. This is an unsigned developer-test artifact, not a production release. Packaging dependencies are not fully locked, third-party redistribution notices and signing still require review. Do not disable Windows security checks or bypass security warnings. For general use prefer the reviewed source/wheel path until the packaged release is approved.
+
+The updated browser accepts both the original profile and the extended optional CPU/GPU model fields. Windows registry driver labels and total RAM are only reported metadata; no device identifiers, registry paths, driver versions, serial numbers or usable-memory claims are exported. Review the local file before sharing. No subprocesses or network requests are introduced.

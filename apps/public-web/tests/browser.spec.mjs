@@ -52,3 +52,26 @@ test("local profile import is explicit, private and never treats total RAM as us
   await expect(page.locator("#profile-result")).toBeHidden();
   expect(requests).toEqual([]);
 });
+
+test("workspace navigation, theme and teaching presets preserve explicit evidence",async({page})=>{
+  await page.goto("/");
+  const nav=page.getByRole("navigation",{name:"Main"});
+  await nav.getByRole("link",{name:"Memory lab"}).click();
+  await expect(nav.getByRole("link",{name:"Memory lab"})).toHaveAttribute("aria-current","location");
+  await page.getByRole("button",{name:"Light theme"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme","light");
+  await page.getByRole("button",{name:"Dark theme"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
+  await page.getByRole("button",{name:"Long context · 16K"}).click();
+  await expect(page.getByLabel("Context tokens per request")).toHaveValue("16384");
+  await expect(page.getByRole("group",{name:"Computer A — declared usable memory"}).getByLabel("RAM (GiB)",{exact:true})).toHaveValue("32");
+  await page.getByRole("button",{name:"Compare memory budgets"}).click();
+  await expect(page.locator("#overview-analysis")).toHaveText("Comparison ready");
+  await expect(page.locator("#memory-status")).toContainText("User-edited assumptions");
+  await expect(page.locator("#memory-result meter")).toHaveCount(4);
+  await page.getByRole("button",{name:"Restore synthetic example"}).click();
+  await expect(page.locator("#overview-analysis")).toHaveText("Not calculated");
+  await expect(page.locator("#memory-result")).toBeHidden();
+  await page.setViewportSize({width:360,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});

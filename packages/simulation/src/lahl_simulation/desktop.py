@@ -32,7 +32,7 @@ def main() -> None:
     ).pack(anchor="w", pady=(8, 12))
     graphics = tk.BooleanVar(value=False)
     ttk.Checkbutton(
-        frame, text="Include coarse graphics discovery (Linux only)", variable=graphics
+        frame, text="Include graphics inventory (Linux / Windows)", variable=graphics
     ).pack(anchor="w")
     result = tk.Text(frame, height=16, wrap="word", state="disabled")
     profile = None
