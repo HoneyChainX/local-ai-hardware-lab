@@ -40,3 +40,7 @@ The desktop/Web bridge is in development: local profile and reduced workload pas
 Cloudflare confirmed API deployment `cdac26f0f54b4b9d8c97ae4eeef3456b` from merged commit `65830775cf16a4f92198031980ec48f714186c1f`. The tested PR and merged Git trees are identical. The public URL remains https://runatlas-ai.smartcody94.workers.dev/. Independent external HTTP verification is unavailable. The import feature is now included in the deployed module.
 
 The reproducible module builder is `node apps/public-web/scripts/build-worker.mjs FULL_GIT_SHA OUTPUT.mjs`, using only the exact four public assets and security headers. The test suite exercises the same routing and response contract. GitHub CI produces a downloadable module artifact, not an automatic deployment. Workers Builds or credentialed deployment remains a separate setup step. No account secrets should enter the repository.
+
+## Workspace redesign
+
+Responsive navigation, live analysis status, browser-only theme switching, synthetic model/workload presets, structured resource cards and ownership cost summaries. Presets do not represent actual named model measurements. All original form fields, explicit import consent and download behavior remain. The display is not a speed or compatibility assessment. No extra assets, network requests, cookies or browser persistence.

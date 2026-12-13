@@ -11,7 +11,6 @@ from pydantic import Field
 
 from .schemas import ByteCount, Schema
 
-
 ModelName = Annotated[
     str, Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._()+,@/-]*$")
 ]
